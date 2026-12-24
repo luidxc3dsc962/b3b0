@@ -3,7 +3,27 @@
 Versión en alta definición de STREET MACHINE, el juego de carreras 3D en HTML con three.js.
 Personaliza tu máquina en el garaje, esquiva rivales en la pista, completa desafíos y colecciona coches.
 
-## Cómo jugar
+**Juega ahora:** https://luidxc3dsc962.github.io/b3b0/
+
+## Capturas
+
+### Menú principal
+
+![Menú principal de STREET MACHINE HD](capturas/01-menu.png)
+
+### Garaje
+
+![Garaje con el coche en 3D y las opciones de personalización](capturas/02-garaje.png)
+
+### Carrera a 150 km/h
+
+![Carrera nocturna a 150 km/h con estelas de velocidad](capturas/04-carrera.png)
+
+### Colección
+
+![Colección de coches desbloqueados y bloqueados](capturas/03-coleccion.png)
+
+## Cómo jugar en local
 
 1. Descarga `index.html`, `race3d_hd.js` y tu `model.js` en la misma carpeta.
 2. Abre `index.html` en Chrome, Edge o Firefox. Necesita internet: three.js se carga desde un CDN.
@@ -17,7 +37,25 @@ Y entra a `http://localhost:8000`.
 
 Para probarlo en el móvil, deja el servidor activo y abre `http://IP-DE-TU-PC:8000` desde el mismo Wi-Fi.
 
-`model.js` contiene la geometría del Aventador en base64. Si no está, el juego funciona igual con los seis coches base y el Aventador simplemente no aparece.
+## Publicarlo con GitHub Pages
+
+El repositorio ya tiene Pages activado desde la rama `main` y la raíz del proyecto, por eso el juego funciona en https://luidxc3dsc962.github.io/b3b0/.
+
+Para activarlo en un repositorio nuevo, o si alguna vez se desactiva:
+
+1. Entra al repositorio en GitHub y abre la pestaña **Settings**.
+2. En la barra lateral, elige **Pages**.
+3. En **Build and deployment**, pon **Source** en `Deploy from a branch`.
+4. En **Branch** selecciona `main` y la carpeta `/ (root)`. Pulsa **Save**.
+5. Espera un par de minutos: el propio GitHub publica una acción de build y la página queda en `https://TU-USUARIO.github.io/TU-REPO/`.
+
+El juego debe quedar en la raíz del repositorio, junto a `index.html`. GitHub Pages sirve `index.html` como página de inicio, así que la URL abre el juego directamente.
+
+### Sobre model.js en Pages
+
+`model.js` contiene la geometría del Aventador en base64. No está en este repositorio, así que la versión publicada funciona con los seis coches base y el Aventador no aparece. El juego tiene una comprobación para arrancar igual sin ese archivo.
+
+Si lo tienes, súbelo a la raíz del repositorio con el nombre exacto `model.js`: se cargará solo y el Aventador pasará a estar disponible como séptimo coche.
 
 ## Qué cambia respecto al original
 
