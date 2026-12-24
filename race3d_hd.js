@@ -134,14 +134,23 @@ const vidrioHD = () => mat('#0b1a2e',{metalness:.95, roughness:.08, envMapIntens
 const negroHD  = () => mat('#0a0a0c',{roughness:.5, metalness:.25, envMapIntensity:.6});
 
 /* =========================== GEOMETRÍA =========================== */
-const geos = hayModelo ? AVENTADOR.map(([k,data])=>{
-  const s = atob(data);
+function bytesB64(b64){
+  const s = atob(b64);
   const u = new Uint8Array(s.length);
   for(let i=0;i<s.length;i++) u[i] = s.charCodeAt(i);
+  return u;
+}
+const geos = hayModelo ? AVENTADOR.map(parte=>{
+  const clave = parte[0];
   const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.BufferAttribute(Float32Array.from(new Int16Array(u.buffer), v=>v/5000), 3));
+  g.setAttribute('position', new T.BufferAttribute(Float32Array.from(new Int16Array(bytesB64(parte[1]).buffer), v=>v/5000), 3));
+  // formato nuevo: trae indices de triangulos; formato viejo: no
+  if(parte[2]){
+    const idx = new Uint32Array(bytesB64(parte[2]).buffer);
+    g.setIndex(new T.BufferAttribute(idx, 1));
+  }
   g.computeVertexNormals();
-  return [k,g];
+  return [clave,g];
 }) : [];
 
 // Perfiles [z, altura]; el frente es -z
@@ -182,6 +191,25 @@ function ruedaHD(x,z,colorRin,g){
   return r;
 }
 
+/* Materiales del Aventador. Formato nuevo: tipo|color (paint, mate, metal, vidrio, goma, luz).
+   Tambien entiende el formato viejo, donde la clave era el color o el nombre del material. */
+function materialAventador(k, pintura){
+  const partes = k.split('|');
+  const tipo = (partes[0]||'').toLowerCase();
+  const color = partes[1] || (partes.length===1 && /^#/.test(k) ? k : null);
+  if(tipo==='paint' || k==='paint') return pintura;
+  if(tipo==='goma' || tipo==='tire' || tipo==='neum') return negroHD();
+  if(tipo==='vidrio' || /glass|wind|cristal/i.test(k)) return vidrioHD();
+  if(tipo==='luz' || tipo==='light'){
+    const c = color || '#fff8e0';
+    return mat(c,{emissive:c, emissiveIntensity:.9, metalness:.3, roughness:.35});
+  }
+  if(tipo==='metal') return mat(color||'#8a8f96',{metalness:.95, roughness:.22, envMapIntensity:1.25});
+  if(tipo==='mate') return mat(color||'#2a2a2e',{metalness:.15, roughness:.62, envMapIntensity:.5});
+  if(color) return mat(color,{metalness:.4, roughness:.45});
+  return mat('#8a8f96',{metalness:.4, roughness:.4});
+}
+
 function carro(shape,color,wheel,spoiler){
   const g = new T.Group();
   const pintura = pinturaHD(color);
@@ -189,13 +217,7 @@ function carro(shape,color,wheel,spoiler){
   if(shape==='aventador' && hayModelo){
     const a = new T.Group();
     geos.forEach(([k,geo])=>{
-      let m;
-      if(k==='paint') m = pintura;
-      else if(/glass|wind|vidrio|cristal/i.test(k)) m = vidrioHD();
-      else if(/tire|wheel|llanta|rim|neum/i.test(k)) m = negroHD();
-      else if(/light|far|lamp|luz/i.test(k)) m = mat('#fff8e0',{emissive:'#ffeeaa', emissiveIntensity:2, metalness:.2, roughness:.3});
-      else m = mat(k);
-      a.add(new T.Mesh(geo,m));
+      a.add(new T.Mesh(geo, materialAventador(k, pintura)));
     });
     a.rotation.y = Math.PI;
     g.add(a);

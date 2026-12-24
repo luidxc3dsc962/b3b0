@@ -14,7 +14,8 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Cuatro modos de mundo abierto: libre, carreras callejeras, autopista y Night Rush, con checkpoints luminosos y recompensas en dinero.
 - Eventos con progreso, récords y estadísticas, ajustes de calidad, sensibilidad y cámara.
 - HUD con velocímetro animado de aguja, minimapa que gira con el coche, reloj, clima y barra de integridad del vehículo.
-- Todo lo anterior del juego sigue en pie: garaje con 6 coches, 8 colores, llantas, alerones y motores, carreras con dificultad, 8 desafíos y colección.
+- Todo lo anterior del juego sigue en pie: garaje con 7 coches, 8 colores, llantas, alerones y motores, carreras con dificultad, 8 desafíos y colección.
+- El Lamborghini Aventador Roadster entra como séptimo coche, con su carrocería real de 32 piezas y casi 500.000 vértices, faros, cristales, llantas y alerón propios.
 
 ## Capturas
 
@@ -42,9 +43,13 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 
 ![Ciudad de noche con farolas y ventanas encendidas](capturas/06-noche.png)
 
+### Aventador Roadster en el garaje
+
+![Lamborghini Aventador Roadster en el garaje con sus estadísticas](capturas/07-aventador.png)
+
 ## Cómo jugar en local
 
-1. Descarga `index.html`, `race3d_hd.js`, `ng_world.js`, `ng_game.js` y tu `model.js` en la misma carpeta.
+1. Descarga `index.html`, `race3d_hd.js`, `ng_world.js`, `ng_game.js` y `model.js` en la misma carpeta.
 2. Abre `index.html` en Chrome, Edge o Firefox. Necesita internet: three.js se carga desde un CDN.
 3. Si el navegador bloquea la carga local, abre una terminal en esa carpeta y ejecuta:
 
@@ -70,11 +75,13 @@ Para activarlo en un repositorio nuevo, o si alguna vez se desactiva:
 
 El juego debe quedar en la raíz del repositorio, junto a `index.html`. GitHub Pages sirve `index.html` como página de inicio, así que la URL abre el juego directamente.
 
-### Sobre model.js en Pages
+### Sobre model.js
 
-`model.js` contiene la geometría del Aventador en base64. No está en este repositorio, así que la versión publicada funciona con los seis coches base y el Aventador no aparece. El juego tiene una comprobación para arrancar igual sin ese archivo.
+`model.js` guarda la geometría del Aventador comprimida en base64 y son unos 6 MB. Se carga antes que el motor, así que la primera visita tarda un poco más; después queda en la caché del navegador.
 
-Si lo tienes, súbelo a la raíz del repositorio con el nombre exacto `model.js`: se cargará solo y el Aventador pasará a estar disponible como séptimo coche.
+El juego detecta el archivo solo. Si lo quitas, arranca igual con los seis coches base y el Aventador desaparece del garaje y de la colección sin dar errores.
+
+Cada pieza del modelo viene como `[clave, posiciones, índices]`, con la clave en formato `tipo|color` (`paint`, `mate`, `metal`, `vidrio`, `goma` o `luz`). El motor entiende ese formato y también el antiguo, donde la clave era solo el color.
 
 ## Controles del mundo abierto
 
@@ -120,7 +127,7 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - `race3d_hd.js`: motor del juego original mejorado en HD, expone `window.SM3D` para que el mundo abierto reutilice coches, materiales y luces.
 - `ng_world.js`: ciudad, iluminación, clima, tráfico, peatones, colisiones y minimapa.
 - `ng_game.js`: física del mundo abierto, cámara, HUD, modos, eventos, récords, ajustes y guardado.
-- `model.js`: opcional, el Aventador.
+- `model.js`: el Aventador Roadster, incluido en el repositorio.
 
 ## Límites conocidos
 
