@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>STREET MACHINE HD — Mundo de Coches</title>
+<meta name="claude:search" content="Juego de coches en español: personaliza tu máquina en el garaje, esquiva rivales en carreras, completa desafíos y colecciona coches. Estilo neón arcade con gráficos 3D en alta definición.">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',sans-serif;user-select:none}
+:root{color-scheme:dark;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+html,body{height:100%}
+body{background:radial-gradient(circle at 50% 20%,#1a0033 0%,#000 70%);color:#fff;overflow:hidden}
+#app{height:100%;position:relative}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;padding:20px;overflow-y:auto}
+.screen.active{display:flex}
+.screen>*{flex-shrink:0}
+h1{font-size:clamp(2em,8vw,3.5em);text-align:center;background:linear-gradient(90deg,#ff0080,#0ff,#ff0080);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+h2{color:#0ff;margin:15px 0}
+.subtitle{color:#aaa;margin-bottom:20px;letter-spacing:3px}
+.btn{background:linear-gradient(135deg,#ff0080,#7928ca);color:#fff;border:0;padding:12px 28px;border-radius:8px;cursor:pointer;font-weight:bold}
+.btn.small{padding:8px 16px}.btn:disabled{opacity:.4}
+.back-btn{position:absolute;top:15px;left:15px}
+.hud{display:flex;justify-content:space-between;gap:16px;background:rgba(0,0,0,.6);padding:8px 18px;border-radius:10px;border:1px solid #ff0080}
+.hud span{color:#0ff;font-weight:bold}
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:600px;width:100%;margin-top:30px}
+.menu-card{background:rgba(255,255,255,.05);border:2px solid #ff0080;padding:18px;border-radius:12px;cursor:pointer;text-align:center}
+.menu-card .icon{font-size:2.5em}.menu-card h3{color:#0ff}
+.garage-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;width:100%;max-width:1000px}
+.car-display,.customize-panel{border:1px solid #0ff;border-radius:15px;padding:16px;background:rgba(0,0,0,.5);text-align:center}
+.car-svg{width:100%;max-width:340px;height:170px}
+.option-row{margin:10px 0}.option-row label{display:block;color:#0ff;margin-bottom:5px}
+.color-options,.car-list{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.color-dot{width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid transparent}
+.color-dot.active{border-color:#fff}
+.select-row{display:flex;gap:8px}
+.select-row button{flex:1;padding:8px;background:#222;border:1px solid #0ff;color:#fff;border-radius:6px}
+.select-row button.active{background:#0ff;color:#000}
+.stat-bar{display:flex;margin:5px 0;align-items:center}.stat-bar .name{width:60px}
+.stat-bar .bar{flex:1;height:10px;background:#222}.fill{height:100%;background:#0ff}
+.car-list{margin-top:12px}
+.car-thumb{width:100px;height:65px;border:2px solid #555;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
+.car-thumb.active{border-color:#0ff}.car-thumb.locked{opacity:.5}
+.car-thumb.locked::after{content:'🔒';position:absolute}
+/* --- Canvas HD: proporción fija, sin deformación y con borde de neón --- */
+#raceCanvas{display:block;width:auto;height:auto;max-width:min(100%,500px);max-height:calc(100% - 130px);flex-shrink:1;margin-top:10px;
+  aspect-ratio:5/6;border:3px solid #ff0080;border-radius:12px;
+  box-shadow:0 0 18px rgba(255,0,128,.55),0 0 42px rgba(0,255,255,.22),inset 0 0 24px rgba(0,0,0,.6)}
+.pad{display:flex;gap:30px;margin-top:10px}.pad button{font-size:1.6em;padding:8px 40px;touch-action:none}
+.challenge-list{width:100%;max-width:700px}
+.challenge{background:rgba(255,255,255,.05);border-left:4px solid #ff0080;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
+.challenge.done{border-color:#0f8}.reward{color:#fc0}
+.progress{width:150px;height:8px;background:#222}
+.collection-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;width:100%;max-width:800px}
+.coll-card{border:2px solid #555;border-radius:12px;padding:10px;text-align:center}
+.coll-card.unlocked{border-color:#0ff}.coll-card.locked{opacity:.5}
+.coll-card .car-svg{height:85px}
+.toast{position:fixed;top:30px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ff0080,#7928ca);padding:14px 24px;border-radius:10px;font-weight:bold;z-index:100;white-space:pre-line;text-align:center;width:max-content;max-width:90%}
+</style></head><body>
+<div id="app">
+<div class="screen active" id="menu"><h1>STREET MACHINE</h1><div class="subtitle">MUNDO DE COCHES · HD</div>
+<div class="hud">💰 <span id="money">0</span> 🏆 <span id="wins">0</span> <div>🚗 <span id="owned">1</span>/6</div></div>
+<div class="menu-grid">
+<div class="menu-card" onclick="go('garage')"><div class="icon">🔧</div><h3>GARAJE</h3><p>Personaliza tu máquina</p></div>
+<div class="menu-card" onclick="go('raceMenu')"><div class="icon">🏁</div><h3>CARRERA</h3><p>Demuestra tu habilidad</p></div>
+<div class="menu-card" onclick="go('challenges')"><div class="icon">⭐</div><h3>DESAFÍOS</h3><p>Gana recompensas</p></div>
+<div class="menu-card" onclick="go('collection')"><div class="icon">🏆</div><h3>COLECCIÓN</h3><p>Tu museo de máquinas</p></div>
+</div></div>
+<div class="screen" id="raceMenu"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">SELECCIONA CARRERA</h2>
+<div class="menu-grid">
+<div class="menu-card" onclick="startRace('easy')"><div class="icon">🟢</div><h3>CALLES</h3></div>
+<div class="menu-card" onclick="startRace('medium')"><div class="icon">🟡</div><h3>AUTOPISTA</h3></div>
+<div class="menu-card" onclick="startRace('hard')"><div class="icon">🔴</div><h3>NIGHT RUSH</h3></div>
+<div class="menu-card" onclick="startRace('endless')"><div class="icon">🌀</div><h3>INFINITO</h3></div>
+</div></div>
+<div class="screen" id="garage"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🔧 GARAJE</h2>
+<div class="garage-layout">
+<div class="car-display"><div id="carName"></div><svg id="carSvg" class="car-svg" viewBox="0 0 200 100"></svg><div id="carPrice" class="reward"></div></div>
+<div class="customize-panel">
+<div class="option-row"><label>🎨 COLOR</label><div class="color-options" id="colorOptions"></div></div>
+<div class="option-row"><label>🛞 LLANTAS</label><div class="select-row" id="wheelOptions"></div></div>
+<div class="option-row"><label>🏎️ SPOILER</label><div class="select-row" id="spoilerOptions"></div></div>
+<div class="option-row"><label>⚙️ MOTOR</label><div class="select-row" id="engineOptions"></div></div>
+<div class="stat-bar"><div class="name">VEL</div><div class="bar"><div class="fill" id="statSpeed"></div></div></div>
+<div class="stat-bar"><div class="name">ACEL</div><div class="bar"><div class="fill" id="statAccel"></div></div></div>
+<div class="stat-bar"><div class="name">CTRL</div><div class="bar"><div class="fill" id="statCtrl"></div></div></div>
+<button class="btn" id="buyBtn" style="margin-top:10px;width:100%">COMPRAR</button>
+</div></div><div class="car-list" id="carList"></div></div>
+<div class="screen" id="race"><div class="hud">💰 <span id="rMoney">0</span><div>🏁 <span id="rDist">0</span>m</div><div>⚡ <span id="rSpeed">0</span> km/h</div></div>
+<canvas id="raceCanvas" width="500" height="600"></canvas>
+<div class="pad"><button class="btn" data-k="arrowleft">←</button><button class="btn" data-k="arrowright">→</button></div></div>
+<div class="screen" id="challenges"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">⭐ DESAFÍOS</h2><div class="challenge-list" id="challengeList"></div></div>
+<div class="screen" id="collection"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🏆 COLECCIÓN</h2><div class="collection-grid" id="collGrid"></div></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const CARS=[['starter','CIVIC LX',0,60,40,60,'sedan'],['muscle','MUSTANG GT',2000,80,70,50,'muscle'],['jdm','SKYLINE R34',4500,85,75,80,'jdm'],['super','FERRARI 488',9000,95,90,85,'super'],['hyper','LAMBORGHINI',18000,100,95,90,'hyper'],['legend','BUGATTI CHIRON',40000,100,100,95,'legend']].map(([id,name,price,baseSpeed,baseAccel,baseCtrl,shape])=>({id,name,price,baseSpeed,baseAccel,baseCtrl,shape}));
+const COLORS=['#ff0080','#00ffff','#ffcc00','#00ff88','#ff4400','#9900ff','#ffffff','#333333'];
+const CHALLENGES=[['c1','Gana tu primera carrera',1,'wins',500],['c2','Recorre 1000m en total',1000,'totalDist',800],['c3','Gana 5 carreras',5,'wins',2000],['c4','Alcanza 200 km/h',200,'maxSpeed',1500],['c5','Compra 3 coches',3,'owned',3000],['c6','Gana 10 carreras',10,'wins',5000],['c7','Recorre 5000m en total',5000,'totalDist',4000],['c8','Desbloquea todos los coches',6,'owned',10000]].map(([id,text,target,stat,reward])=>({id,text,target,stat,reward}));
+const base=()=>({color:'#ff0080',wheel:0,spoiler:1,engine:0});
+const $=id=>document.getElementById(id);
+let state=null;
+try{state=JSON.parse(localStorage.getItem('sm_save'))}catch(e){}
+state=state||{money:500,wins:0,totalDist:0,maxSpeed:0,owned:['starter'],current:'starter',custom:{starter:base()},challengesDone:[]};
+function save(){try{localStorage.setItem('sm_save',JSON.stringify(state))}catch(e){}}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+  if(id==='menu')updateMenu();
+  if(id==='garage')renderGarage();
+  if(id==='challenges')renderChallenges();
+  if(id==='collection')renderCollection();
+}
+function updateMenu(){$('money').textContent=state.money;$('wins').textContent=state.wins;$('owned').textContent=state.owned.length}
+function drawCar(svg,car,custom){
+  const c=custom||state.custom[car.id]||base(),k=c.color;
+  const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f||k}"/>`;
+  const p=d=>`<path d="${d}Z" fill="${k}"/>`,g='#001a33';
+  const body={sedan:r(30,40,140,35)+r(55,20,90,25)+r(62,24,76,17,g),muscle:r(25,42,150,33)+r(50,22,80,25)+r(56,26,68,17,g),jdm:r(28,40,145,33)+r(55,18,85,27)+r(62,23,70,18,g),
+    super:p('M20 55L45 35L80 25L130 25L165 38L180 55')+r(70,30,55,15,g),hyper:p('M15 58L40 32L90 20L140 22L175 40L185 58')+r(65,28,65,14,g),legend:p('M10 60L35 28L95 18L145 20L180 35L190 60')+r(60,25,75,14,g)}[car.shape];
+  const w=x=>`<circle cx="${x}" cy="78" r="12" fill="#111"/><circle cx="${x}" cy="78" r="7" fill="${['#444','#888','#ffcc00'][c.wheel]}"/>`;
+  const s=['',r(155,35,20,4,'#666'),r(150,20,30,5,'#666')+r(155,24,3,16,'#666')+r(172,24,3,16,'#666')][c.spoiler];
+  svg.innerHTML=body+w(55)+w(145)+s;
+}
+let viewingCar=null;
+function renderGarage(){
+  viewingCar=viewingCar||CARS.find(c=>c.id===state.current);
+  const v=viewingCar,owned=state.owned.includes(v.id),b=$('buyBtn');
+  $('carName').textContent=v.name;
+  $('carPrice').textContent=owned?'✓ EN TU GARAJE':'💰 '+v.price;
+  b.textContent=owned?'USAR':`COMPRAR — ${v.price}💰`;
+  b.disabled=owned?state.current===v.id:state.money<v.price;
+  b.onclick=owned?()=>{state.current=v.id;save();toast('Coche seleccionado');renderGarage()}:buyCar;
+  const cu=state.custom[v.id]||(state.custom[v.id]=base());
+  drawCar($('carSvg'),v);
+  const set=(k,val)=>{if(!owned)return toast('Primero compra el coche');cu[k]=val;save();renderGarage()};
+  $('colorOptions').innerHTML='';
+  COLORS.forEach(c=>{const d=document.createElement('div');d.className='color-dot'+(cu.color===c?' active':'');d.style.background=c;d.onclick=()=>set('color',c);$('colorOptions').appendChild(d)});
+  Object.entries({wheel:['Stock','Deport','Racing'],spoiler:['Ninguno','Bajo','Alto'],engine:['Base','Turbo','Nitro']}).forEach(([k,o])=>{
+    const el=$(k+'Options');el.innerHTML='';
+    o.forEach((n,i)=>{const x=document.createElement('button');x.textContent=n;if(cu[k]===i)x.className='active';x.onclick=()=>set(k,i);el.appendChild(x)});
+  });
+  $('statSpeed').style.width=Math.min(100,v.baseSpeed+cu.engine*8)+'%';
+  $('statAccel').style.width=Math.min(100,v.baseAccel+cu.engine*8)+'%';
+  $('statCtrl').style.width=Math.min(100,v.baseCtrl+(cu.wheel===2?10:0))+'%';
+  $('carList').innerHTML='';
+  CARS.forEach(c=>{
+    const t=document.createElement('div');t.className='car-thumb'+(c===v?' active':'')+(state.owned.includes(c.id)?'':' locked');
+    t.innerHTML='<svg viewBox="0 0 200 100" width="90" height="50"></svg>';drawCar(t.firstChild,c);
+    t.onclick=()=>{viewingCar=c;renderGarage()};$('carList').appendChild(t);
+  });
+}
+function buyCar(){
+  const v=viewingCar;if(state.owned.includes(v.id)||state.money<v.price)return;
+  state.money-=v.price;state.owned.push(v.id);state.custom[v.id]=state.custom[v.id]||base();
+  save();toast('¡'+v.name+' comprado!');checkChallenges();renderGarage();
+}
+let race=null;
+function startRace(diff){
+  const car=CARS.find(c=>c.id===state.current),cu=state.custom[car.id],e=cu.engine*8;
+  const [obstacleRate,coinRate,goal,reward]={easy:[.015,.02,800,300],medium:[.025,.02,1200,600],hard:[.04,.025,1800,1200],endless:[.03,.02,Infinity,0]}[diff];
+  race={car,custom:cu,maxSpd:(car.baseSpeed+e)*2.5,accel:(car.baseAccel+e)/100,ctrl:(car.baseCtrl+(cu.wheel===2?10:0))/100,settings:{obstacleRate,coinRate,goal,reward},playerX:250,speed:0,dist:0,money:0,coins:[],obstacles:[],roadOffset:0,keys:{}};
+  go('race');requestAnimationFrame(raceLoop);
+}
+const key=(k,v)=>{if(race)race.keys[k]=v};
+document.addEventListener('keydown',e=>key(e.key.toLowerCase(),true));
+document.addEventListener('keyup',e=>key(e.key.toLowerCase(),false));
+document.querySelectorAll('.pad button').forEach(b=>{
+  b.onpointerdown=()=>key(b.dataset.k,true);
+  b.onpointerup=b.onpointerleave=b.onpointercancel=()=>key(b.dataset.k,false);
+});
+function raceLoop(){
+  if(!race||race.over)return;
+  const W=500,H=600;
+  race.speed=Math.min(race.maxSpd,race.speed+race.accel*.3);
+  race.dist+=race.speed*.05;race.roadOffset=(race.roadOffset+race.speed*.5)%40;
+  const move=5*race.ctrl+2;
+  if(race.keys.arrowleft||race.keys.a)race.playerX-=move;
+  if(race.keys.arrowright||race.keys.d)race.playerX+=move;
+  race.playerX=Math.max(100,Math.min(W-100,race.playerX));
+  const lane=()=>100+Math.random()*(W-200);
+  if(Math.random()<race.settings.obstacleRate)race.obstacles.push({x:lane(),y:-900,color:COLORS[Math.random()*8|0]});
+  if(Math.random()<race.settings.coinRate)race.coins.push({x:lane(),y:-800});
+  const step=4+race.speed*.06,px=race.playerX,py=H-120;
+  race.obstacles.forEach(o=>o.y+=step);race.coins.forEach(c=>c.y+=step);
+  const crash=race.obstacles.some(o=>Math.abs(o.x-px)<45&&o.y>py-70&&o.y-step<py+70);
+  race.obstacles=race.obstacles.filter(o=>o.y<H+100);
+  race.coins=race.coins.filter(c=>{if(Math.abs(c.x-px)<30&&c.y>py-50&&c.y-step<py+50){race.money+=10;return false}return c.y<H+50});
+  render3D(race);
+  $('rMoney').textContent=race.money;$('rDist').textContent=Math.floor(race.dist);$('rSpeed').textContent=Math.floor(race.speed);
+  const won=race.dist>=race.settings.goal;
+  if(crash||won)return endRace(won&&!crash);
+  requestAnimationFrame(raceLoop);
+}
+function endRace(won){
+  race.over=true;
+  const total=race.money+(won?race.settings.reward:0),d=Math.floor(race.dist);
+  state.money+=total;state.totalDist+=d;state.maxSpeed=Math.max(state.maxSpeed,Math.floor(race.speed));
+  if(won)state.wins++;
+  save();
+  toast(`${won?'🏆 ¡VICTORIA!':'💥 ¡CHOQUE!'}\n💰 Ganaste: ${total}\n🏁 Distancia: ${d}m`);
+  checkChallenges();
+  setTimeout(()=>{race=null;go('raceMenu')},1500);
+}
+const getStat=c=>c.stat==='owned'?state.owned.length:state[c.stat]||0;
+function checkChallenges(){
+  CHALLENGES.forEach(c=>{if(!state.challengesDone.includes(c.id)&&getStat(c)>=c.target){state.challengesDone.push(c.id);state.money+=c.reward;toast(`⭐ Desafío completado: +${c.reward}💰`)}});
+  save();
+}
+function renderChallenges(){
+  $('challengeList').innerHTML=CHALLENGES.map(c=>{const n=Math.min(c.target,getStat(c)),d=state.challengesDone.includes(c.id);
+    return `<div class="challenge${d?' done':''}"><div>${d?'✅':'⏳'} ${c.text}<div class="progress"><div class="fill" style="width:${n/c.target*100}%"></div></div><small>${n} / ${c.target}</small></div><div class="reward">${d?'✓':'💰 '+c.reward}</div></div>`}).join('');
+}
+function renderCollection(){
+  $('collGrid').innerHTML='';
+  CARS.forEach(c=>{const u=state.owned.includes(c.id),d=document.createElement('div');d.className='coll-card '+(u?'unlocked':'locked');
+    d.innerHTML=`<svg class="car-svg" viewBox="0 0 200 100"></svg><b>${u?c.name:'???'}</b><br><small>${u?'✓ Desbloqueado':'💰 '+c.price}</small>`;drawCar(d.firstChild,c);$('collGrid').appendChild(d)});
+}
+updateMenu();
+</script>
+<script src="model.js"></script>
+<script src="race3d_hd.js"></script>
+</body></html>
