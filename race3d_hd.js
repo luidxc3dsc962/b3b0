@@ -499,5 +499,13 @@ window.render3D = function(r){
   ren.render(esc, cam);
 };
 
+// API pública para los módulos de mundo abierto (no altera el modo carrera)
+window.SM3D = {
+  T, CFG, ENV, NEON, HALO, ES_MOVIL,
+  carro, mat, pinturaHD, vidrioHD, negroHD,
+  caja, sombras, lucesJugador, sincronizar,
+  renderer: ren, escena: esc, camara: cam, render: (c)=>ren.render(esc,c)
+};
+
 updateMenu();
 })();

@@ -1,9 +1,20 @@
-# STREET MACHINE HD
+# STREET MACHINE HD: NEXT GEN
 
-Versión en alta definición de STREET MACHINE, el juego de carreras 3D en HTML con three.js.
-Personaliza tu máquina en el garaje, esquiva rivales en la pista, completa desafíos y colecciona coches.
+Juego de conducción 3D en HTML con three.js: mundo abierto con ciudad, tráfico y ciclo de día y noche,
+más todo lo que ya tenía el juego original (garaje, carreras, desafíos y colección).
 
 **Juega ahora:** https://luidxc3dsc962.github.io/b3b0/
+
+## Qué hay dentro
+
+- Ciudad de mundo abierto de 9×9 manzanas con avenidas, aceras, rascacielos, parques, un puente colgante sobre el río, un túnel y una autopista elevada de fondo.
+- Tráfico con IA que circula por su carril y frena si tiene un coche delante, peatones en las aceras y colisiones contra edificios y coches.
+- Ciclo de día y noche completo, con amanecer, atardecer, noche estrellada y farolas que se encienden solas.
+- Clima dinámico: despejado, lluvia con calzada mojada y niebla.
+- Cuatro modos de mundo abierto: libre, carreras callejeras, autopista y Night Rush, con checkpoints luminosos y recompensas en dinero.
+- Eventos con progreso, récords y estadísticas, ajustes de calidad, sensibilidad y cámara.
+- HUD con velocímetro animado de aguja, minimapa que gira con el coche, reloj, clima y barra de integridad del vehículo.
+- Todo lo anterior del juego sigue en pie: garaje con 6 coches, 8 colores, llantas, alerones y motores, carreras con dificultad, 8 desafíos y colección.
 
 ## Capturas
 
@@ -23,9 +34,17 @@ Personaliza tu máquina en el garaje, esquiva rivales en la pista, completa desa
 
 ![Colección de coches desbloqueados y bloqueados](capturas/03-coleccion.png)
 
+### Mundo abierto de día
+
+![Ciudad del mundo abierto con tráfico y rascacielos](capturas/05-mundo.png)
+
+### Mundo abierto de noche
+
+![Ciudad de noche con farolas y ventanas encendidas](capturas/06-noche.png)
+
 ## Cómo jugar en local
 
-1. Descarga `index.html`, `race3d_hd.js` y tu `model.js` en la misma carpeta.
+1. Descarga `index.html`, `race3d_hd.js`, `ng_world.js`, `ng_game.js` y tu `model.js` en la misma carpeta.
 2. Abre `index.html` en Chrome, Edge o Firefox. Necesita internet: three.js se carga desde un CDN.
 3. Si el navegador bloquea la carga local, abre una terminal en esa carpeta y ejecuta:
 
@@ -57,6 +76,32 @@ El juego debe quedar en la raíz del repositorio, junto a `index.html`. GitHub P
 
 Si lo tienes, súbelo a la raíz del repositorio con el nombre exacto `model.js`: se cargará solo y el Aventador pasará a estar disponible como séptimo coche.
 
+## Controles del mundo abierto
+
+| Acción | Teclado | Táctil |
+| --- | --- | --- |
+| Acelerar | W o flecha arriba | Botón ▲ |
+| Frenar y marcha atrás | S o flecha abajo | Botón ▼ |
+| Girar | A y D o flechas | Botones ◀ ▶ |
+| Freno de mano | Espacio | Botón P |
+| Cambiar cámara | C | Botón 🎥 |
+| Recolocar el coche | R | — |
+| Salir al menú | Botón Salir | Botón Salir |
+
+La primera persona, la tercera persona y la cámara cinemática se eligen con la tecla C o desde Ajustes, donde también se regulan la sensibilidad de dirección, la calidad gráfica y el clima.
+
+## Calidad gráfica
+
+Tres niveles en Ajustes. Cambian la resolución de render, las sombras, la cantidad de tráfico, peatones y lluvia, y la distancia de dibujado.
+
+| Nivel | Resolución | Sombras | Tráfico | Peatones | Lluvia | Distancia |
+| --- | --- | --- | --- | --- | --- | --- |
+| Baja | 1x | No | 10 | 18 | 700 | 170 m |
+| Media | 1.25x | Sí | 22 | 40 | 1400 | 230 m |
+| Alta | 2x | Sí | 38 | 70 | 2800 | 320 m |
+
+En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se construye igual, solo baja la densidad.
+
 ## Qué cambia respecto al original
 
 - La pista se dibuja según la densidad de pantalla del dispositivo, hasta 2x. Antes se veía borrosa en móviles y pantallas retina.
@@ -69,9 +114,24 @@ Si lo tienes, súbelo a la raíz del repositorio con el nombre exacto `model.js`
 - El campo de visión se abre al acelerar y la cámara vibra a alta velocidad.
 - Tono cinematográfico (ACES) y color más fiel.
 
+## Archivos
+
+- `index.html`: menús, HUD, pantallas nuevas y estilos.
+- `race3d_hd.js`: motor del juego original mejorado en HD, expone `window.SM3D` para que el mundo abierto reutilice coches, materiales y luces.
+- `ng_world.js`: ciudad, iluminación, clima, tráfico, peatones, colisiones y minimapa.
+- `ng_game.js`: física del mundo abierto, cámara, HUD, modos, eventos, récords, ajustes y guardado.
+- `model.js`: opcional, el Aventador.
+
+## Límites conocidos
+
+- El mundo abierto es una ciudad grande pero acotada: al salir de los límites el juego te devuelve a la calzada.
+- La autopista elevada es parte del paisaje; el modo Autopista es una carrera por las avenidas del perímetro, no un circuito elevado.
+- El suelo del mundo es plano: no hay rampas ni saltos.
+- El tráfico y los peatones usan rutas fijas por manzanas, no navegación completa por toda la ciudad.
+
 ## Ajustes
 
-Todos los ajustes están en el bloque `CFG` al inicio de `race3d_hd.js`. También puedes cambiarlos en vivo desde la consola del navegador con `SM_HD`.
+Todos los ajustes del motor de carreras están en el bloque `CFG` al inicio de `race3d_hd.js`. También puedes cambiarlos en vivo desde la consola del navegador con `SM_HD`.
 
 ### Rendimiento en móviles
 

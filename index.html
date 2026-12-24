@@ -53,15 +53,74 @@ h2{color:#0ff;margin:15px 0}
 .coll-card.unlocked{border-color:#0ff}.coll-card.locked{opacity:.5}
 .coll-card .car-svg{height:85px}
 .toast{position:fixed;top:30px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#ff0080,#7928ca);padding:14px 24px;border-radius:10px;font-weight:bold;z-index:100;white-space:pre-line;text-align:center;width:max-content;max-width:90%}
+
+/* ===== NEXT GEN: mundo abierto, HUD, ajustes y récords ===== */
+/* menú más compacto para que quepan todas las tarjetas en pantallas de 720p */
+.menu-grid{margin-top:16px;gap:10px}
+.menu-card{padding:12px}
+.menu-card .icon{font-size:2em;line-height:1.1}
+.menu-card h3{margin:4px 0 2px}
+.menu-card p{font-size:.8em;margin:0}
+@media (max-height:800px){
+  .menu-card{padding:10px}
+  .menu-card .icon{font-size:1.6em}
+  .menu-card p{display:none}
+  .menu-grid{margin-top:10px;gap:8px}
+}
+#world{padding:0;overflow:hidden;display:none}
+#world.active{display:block}
+#worldCanvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#worldHud{position:absolute;inset:0;pointer-events:none;font-size:14px}
+#wTop{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;gap:14px;align-items:center;
+  background:rgba(6,4,18,.72);border:1px solid rgba(0,255,255,.4);border-radius:12px;padding:7px 16px;backdrop-filter:blur(6px)}
+#wTop span{color:#0ff;font-weight:bold}
+#wTop .sep{width:1px;height:16px;background:rgba(255,255,255,.18)}
+#speedo{position:absolute;right:14px;bottom:14px;width:118px;height:118px;filter:drop-shadow(0 0 12px rgba(255,0,128,.4))}
+#minimapa{position:absolute;right:14px;top:64px;width:112px;height:112px;border-radius:50%;opacity:.95}
+#wMision{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(6,4,18,.75);
+  border-left:3px solid #ffd23f;padding:8px 18px;border-radius:10px;color:#ffd23f;font-weight:bold;white-space:nowrap}
+#wDano{position:absolute;left:14px;bottom:22px;width:150px}
+#wDano .lbl{color:#9aa;font-size:11px;letter-spacing:1px;margin-bottom:3px}
+#wDano .bar{height:9px;background:rgba(0,0,0,.6);border:1px solid rgba(255,255,255,.2);border-radius:5px;overflow:hidden}
+#wDanoFill{height:100%;width:100%;background:#0f8;transition:width .2s,background .2s}
+#btnSalirMundo{position:absolute;left:14px;top:12px;pointer-events:auto}
+#touch{position:absolute;inset:0;pointer-events:none;display:none}
+.pad-btn{position:absolute;pointer-events:auto;width:66px;height:66px;border-radius:50%;border:2px solid rgba(0,255,255,.5);
+  background:rgba(10,6,24,.6);color:#fff;font-size:1.4em;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
+.pad-btn.on{background:rgba(255,0,128,.55);border-color:#ff0080}
+#tAcel{right:22px;bottom:150px}#tFreno{right:22px;bottom:74px}
+#tIzq{left:22px;bottom:80px}#tDer{left:100px;bottom:80px}
+#tMano{left:22px;bottom:160px;width:54px;height:54px;font-size:.85em}
+#tCam{right:104px;bottom:74px;width:54px;height:54px;font-size:1em}
+@media (pointer:coarse){#touch{display:block}#speedo{width:96px;height:96px;bottom:96px}#minimapa{width:92px;height:92px;top:56px}}
+#worldLoading{position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#1a0033,#000 75%);
+  display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;z-index:5}
+#worldLoading h2{color:#0ff;letter-spacing:3px}
+#worldLoadBox{width:min(320px,70vw);height:8px;background:rgba(255,255,255,.12);border-radius:5px;overflow:hidden}
+#worldBar{height:100%;width:0;background:linear-gradient(90deg,#00ffff,#ff0080);transition:width .25s}
+#worldLoadTxt{color:#889;font-size:13px}
+.menu-card.wide{grid-column:span 2}
+.record-block{background:rgba(255,255,255,.05);border:1px solid rgba(0,255,255,.35);border-radius:12px;padding:14px 18px;margin:10px 0;width:100%;max-width:560px}
+.record-block h3{color:#0ff;margin-bottom:8px;font-size:1em}
+.record-row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.07);font-size:.95em}
+.record-row b{color:#ffd23f}
+.set-row{display:flex;flex-direction:column;gap:6px;width:100%;max-width:420px;margin:14px 0;text-align:left}
+.set-row label{color:#0ff;font-size:.9em;letter-spacing:1px}
+.set-row select,.set-row input[type=range]{width:100%;padding:9px;border-radius:8px;background:#1a1230;color:#fff;border:1px solid rgba(0,255,255,.4)}
+.set-row input[type=range]{padding:0;height:26px}
 </style></head><body>
 <div id="app">
 <div class="screen active" id="menu"><h1>STREET MACHINE</h1><div class="subtitle">MUNDO DE COCHES · HD</div>
 <div class="hud">💰 <span id="money">0</span> 🏆 <span id="wins">0</span> <div>🚗 <span id="owned">1</span>/6</div></div>
 <div class="menu-grid">
+<div class="menu-card wide" onclick="go('worldMenu')" style="border-color:#00ffff"><div class="icon">🌆</div><h3>MUNDO ABIERTO</h3><p>Ciudad NEXT GEN · tráfico · día y noche</p></div>
 <div class="menu-card" onclick="go('garage')"><div class="icon">🔧</div><h3>GARAJE</h3><p>Personaliza tu máquina</p></div>
 <div class="menu-card" onclick="go('raceMenu')"><div class="icon">🏁</div><h3>CARRERA</h3><p>Demuestra tu habilidad</p></div>
 <div class="menu-card" onclick="go('challenges')"><div class="icon">⭐</div><h3>DESAFÍOS</h3><p>Gana recompensas</p></div>
 <div class="menu-card" onclick="go('collection')"><div class="icon">🏆</div><h3>COLECCIÓN</h3><p>Tu museo de máquinas</p></div>
+<div class="menu-card" onclick="go('eventos');renderEventos()"><div class="icon">🎪</div><h3>EVENTOS</h3><p>Competiciones y premios</p></div>
+<div class="menu-card" onclick="go('records');renderRecords()"><div class="icon">📊</div><h3>RÉCORDS</h3><p>Estadísticas y marcas</p></div>
+<div class="menu-card" onclick="go('ajustes')"><div class="icon">⚙️</div><h3>AJUSTES</h3><p>Gráficos y controles</p></div>
 </div></div>
 <div class="screen" id="raceMenu"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">SELECCIONA CARRERA</h2>
 <div class="menu-grid">
@@ -88,6 +147,43 @@ h2{color:#0ff;margin:15px 0}
 <div class="pad"><button class="btn" data-k="arrowleft">←</button><button class="btn" data-k="arrowright">→</button></div></div>
 <div class="screen" id="challenges"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">⭐ DESAFÍOS</h2><div class="challenge-list" id="challengeList"></div></div>
 <div class="screen" id="collection"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🏆 COLECCIÓN</h2><div class="collection-grid" id="collGrid"></div></div>
+<div class="screen" id="worldMenu"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🌆 MUNDO ABIERTO</h2>
+<div class="subtitle">CIUDAD NEXT GEN</div>
+<div class="menu-grid">
+<div class="menu-card wide" onclick="entrarMundo('libre')" style="border-color:#00ff88"><div class="icon">🚙</div><h3>MODO LIBRE</h3><p>Explora la ciudad sin límites</p></div>
+<div class="menu-card" onclick="entrarMundo('calle')"><div class="icon">🏙️</div><h3>CALLEJERA</h3><p>Ruta por el centro</p></div>
+<div class="menu-card" onclick="entrarMundo('autopista')"><div class="icon">🛣️</div><h3>AUTOPISTA</h3><p>Circuito perimetral</p></div>
+<div class="menu-card" onclick="entrarMundo('night')"><div class="icon">🌙</div><h3>NIGHT RUSH</h3><p>Noche y lluvia</p></div>
+</div></div>
+<div class="screen" id="world">
+<canvas id="worldCanvas"></canvas>
+<div id="worldHud">
+<button class="btn small" id="btnSalirMundo">← Salir</button>
+<div id="wTop"><div>💰 <span id="wDinero">0</span></div><div class="sep"></div><div>🕒 <span id="wReloj">17:00</span></div><div class="sep"></div><div><span id="wClima">☀️</span></div></div>
+<canvas id="minimapa" width="180" height="180"></canvas>
+<canvas id="speedo" width="240" height="240"></canvas>
+<div id="wMision">Modo libre</div>
+<div id="wDano"><div class="lbl">INTEGRIDAD <span id="wDanoTxt">100%</span></div><div class="bar"><div id="wDanoFill"></div></div></div>
+</div>
+<div id="touch">
+<button class="pad-btn" id="tAcel">▲</button>
+<button class="pad-btn" id="tFreno">▼</button>
+<button class="pad-btn" id="tIzq">◀</button>
+<button class="pad-btn" id="tDer">▶</button>
+<button class="pad-btn" id="tMano">P</button>
+<button class="pad-btn" id="tCam">🎥</button>
+</div>
+<div id="worldLoading"><h2>STREET MACHINE NEXT GEN</h2><div id="worldLoadBox"><div id="worldBar"></div></div><div id="worldLoadTxt">Cargando ciudad…</div></div>
+</div>
+<div class="screen" id="eventos"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🎪 EVENTOS</h2><div class="challenge-list" id="eventoList"></div></div>
+<div class="screen" id="records"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">📊 RÉCORDS</h2><div id="recordList" style="width:100%;max-width:600px;display:flex;flex-direction:column;align-items:center"></div></div>
+<div class="screen" id="ajustes"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">⚙️ AJUSTES</h2>
+<div class="set-row"><label>CALIDAD GRÁFICA</label><select id="setCalidad"><option value="bajo">Baja — máximo rendimiento</option><option value="medio">Media — equilibrada</option><option value="alto">Alta — máxima nitidez</option></select></div>
+<div class="set-row"><label>SENSIBILIDAD DE DIRECCIÓN <span id="setSensVal">1.0x</span></label><input type="range" id="setSens" min="0.4" max="2" step="0.1" value="1"></div>
+<div class="set-row"><label>CÁMARA</label><select id="setCamara"><option value="0">Tercera persona</option><option value="1">Primera persona</option><option value="2">Cinemática</option></select></div>
+<div class="set-row"><label>CLIMA</label><select id="setClima"><option value="dinamico">Dinámico</option><option value="despejado">Despejado</option><option value="lluvia">Lluvia</option><option value="niebla">Niebla</option></select></div>
+<p class="subtitle" style="margin-top:20px;text-align:center">W A S D para conducir · ESPACIO freno de mano · C cámara · R recolocar</p>
+</div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -217,4 +313,6 @@ updateMenu();
 </script>
 <script src="model.js"></script>
 <script src="race3d_hd.js"></script>
+<script src="ng_world.js"></script>
+<script src="ng_game.js"></script>
 </body></html>
