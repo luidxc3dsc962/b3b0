@@ -39,15 +39,24 @@ const CFG = {
 window.SM_HD = CFG; // editable en la consola del navegador
 
 /* =========================== CATÁLOGO =========================== */
-const hayModelo = (typeof AVENTADOR !== 'undefined' && AVENTADOR && AVENTADOR.length);
-if(hayModelo){
-  CARS.push({id:'aventador',name:'AVENTADOR ROADSTER',price:25000,baseSpeed:100,baseAccel:97,baseCtrl:92,shape:'aventador'});
-  CARS.sort((a,b)=>a.price-b.price);
+// El Aventador puede llegar después (model.js se carga en segundo plano para no
+// bloquear el arranque del juego). En cuanto el modelo está, se registra aquí.
+let hayModelo = false;
+function registrarAventador(){
+  if(hayModelo) return true;
+  if(typeof AVENTADOR === 'undefined' || !AVENTADOR || !AVENTADOR.length) return false;
+  hayModelo = true;
+  if(!CARS.some(c=>c.id==='aventador')){
+    CARS.push({id:'aventador',name:'AVENTADOR ROADSTER',price:25000,baseSpeed:100,baseAccel:97,baseCtrl:92,shape:'aventador'});
+    CARS.sort((a,b)=>a.price-b.price);
+  }
+  const reto8 = CHALLENGES.find(c=>c.id==='c8');
+  if(reto8) reto8.target = CARS.length;
+  const spanOwned = $('owned');
+  if(spanOwned && spanOwned.nextSibling) spanOwned.nextSibling.textContent = '/' + CARS.length;
+  return true;
 }
-const reto8 = CHALLENGES.find(c=>c.id==='c8');
-if(reto8) reto8.target = CARS.length;
-const spanOwned = $('owned');
-if(spanOwned && spanOwned.nextSibling) spanOwned.nextSibling.textContent = '/' + CARS.length;
+registrarAventador();
 
 /* =========================== UTILIDADES =========================== */
 const NEON = ['#ff0080','#00ffff','#ffcc00','#9900ff'];
@@ -140,18 +149,23 @@ function bytesB64(b64){
   for(let i=0;i<s.length;i++) u[i] = s.charCodeAt(i);
   return u;
 }
-const geos = hayModelo ? AVENTADOR.map(parte=>{
-  const clave = parte[0];
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.BufferAttribute(Float32Array.from(new Int16Array(bytesB64(parte[1]).buffer), v=>v/5000), 3));
-  // formato nuevo: trae indices de triangulos; formato viejo: no
-  if(parte[2]){
-    const idx = new Uint32Array(bytesB64(parte[2]).buffer);
-    g.setIndex(new T.BufferAttribute(idx, 1));
-  }
-  g.computeVertexNormals();
-  return [clave,g];
-}) : [];
+let geos = [];
+function construirGeos(){
+  if(!hayModelo || geos.length) return;
+  geos = AVENTADOR.map(parte=>{
+    const clave = parte[0];
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(Float32Array.from(new Int16Array(bytesB64(parte[1]).buffer), v=>v/5000), 3));
+    // formato nuevo: trae indices de triangulos; formato viejo: no
+    if(parte[2]){
+      const idx = new Uint32Array(bytesB64(parte[2]).buffer);
+      g.setIndex(new T.BufferAttribute(idx, 1));
+    }
+    g.computeVertexNormals();
+    return [clave,g];
+  });
+}
+construirGeos();
 
 // Perfiles [z, altura]; el frente es -z
 const PERFIL = {
@@ -526,7 +540,10 @@ window.SM3D = {
   T, CFG, ENV, NEON, HALO, ES_MOVIL,
   carro, mat, pinturaHD, vidrioHD, negroHD,
   caja, sombras, lucesJugador, sincronizar,
-  renderer: ren, escena: esc, camara: cam, render: (c)=>ren.render(esc,c)
+  renderer: ren, escena: esc, camara: cam, render: (c)=>ren.render(esc,c),
+  // llamado cuando model.js termina de cargar en segundo plano
+  cargarAventador: ()=>{ const ok = registrarAventador(); if(ok) construirGeos(); return ok; },
+  hayAventador: ()=>hayModelo
 };
 
 updateMenu();

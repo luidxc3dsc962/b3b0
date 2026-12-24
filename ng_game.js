@@ -40,13 +40,19 @@ function statsCoche(){
   const car = CARS.find(c=>c.id===state.current) || CARS[0];
   const cu = state.custom[car.id] || base();
   const e = cu.engine*8;
-  return {
+  const stats = {
     car, cu,
     velMax: (car.baseSpeed + e) * 3.15 / 3.6,     // m/s
     accel: 5.5 + (car.baseAccel + e) * .11,        // m/s²
     freno: 22,
     giro: .55 + (car.baseCtrl + (cu.wheel===2?10:0)) / 100 * .75
   };
+  // poder de creador: modo dios acelera y sube la punta
+  if(state.admin && state.adminGod){
+    stats.velMax *= 1.4;
+    stats.accel *= 1.35;
+  }
+  return stats;
 }
 
 /* ----------------------------- COCHE DEL JUGADOR ----------------------------- */
@@ -79,7 +85,7 @@ function impacto(fuerza){
   const ahora = performance.now();
   if(ahora - impactoAnterior < 350) return;
   impactoAnterior = ahora;
-  const d = Math.min(45, fuerza*.9);
+  const d = (state.admin && state.adminGod) ? 0 : Math.min(45, fuerza*.9);
   P.dano = Math.min(100, P.dano + d);
   P.vel *= .28;
   sacudida = Math.min(1, sacudida + d/40);
@@ -155,6 +161,11 @@ function fisica(dt){
   state.ciudad.distancia += dist;
   const kmh = Math.abs(P.vel)*3.6;
   if(kmh > state.ciudad.velMax) state.ciudad.velMax = kmh;
+  // récord propio del Aventador en la ciudad
+  if(P.stats.car && P.stats.car.id === 'aventador' && kmh > (state.aventadorVel || 0)){
+    state.aventadorVel = Math.round(kmh);
+    aventadorPendiente = true;
+  }
 
   // daño baja lentamente si no chocas
   P.dano = Math.max(0, P.dano - dt*.6);
@@ -171,6 +182,8 @@ function leerControles(){
 
 const teclas = {};
 let activo = false;
+let aventadorPendiente = false;
+let relojAventador = 0;
 
 /* ----------------------------- CÁMARA ----------------------------- */
 let sacudida = 0;
@@ -391,7 +404,7 @@ function terminarModo(exito){
   const tipo = MODO.tipo;
   if(exito){
     const bono = Math.max(0, Math.round((180 - MODO.t) * 8));
-    const premio = MODO.premio + bono;
+    const premio = (MODO.premio + bono) * (state.admin && state.adminBonus ? 3 : 1);
     state.money += premio;
     state.ciudad[tipo] = (state.ciudad[tipo]||0) + 1;
     const mejor = state.ciudad.mejores[tipo];
@@ -594,6 +607,7 @@ function renderRecords(){
     ['🌆 Distancia en la ciudad', Math.round(c.distancia)+' m'],
     ['⚡ Velocidad máxima', Math.round(state.maxSpeed)+' km/h'],
     ['🏙️ Récord en la ciudad', Math.round(c.velMax)+' km/h'],
+    ['🏎️ Aventador · récord en la ciudad', Math.round(state.aventadorVel||0)+' km/h'],
     ['🏎️ Callejeras', c.calle||0],
     ['🛣️ Autopista', c.autopista||0],
     ['🌙 Night Rush', c.night||0]
@@ -716,6 +730,17 @@ function frame(t){
 
   actualizarCamara(dt);
 
+  // récord del Aventador: se guarda cada pocos segundos, no en cada fotograma
+  if(aventadorPendiente){
+    relojAventador += dt;
+    if(relojAventador > 2.5){
+      relojAventador = 0;
+      aventadorPendiente = false;
+      if(typeof checkChallenges === 'function') checkChallenges();
+      save();
+    }
+  }
+
   // HUD
   reloj.hud += dt;
   if(reloj.hud > 1/30){
@@ -765,6 +790,10 @@ window.addEventListener('resize', ()=>{ if(activo) ajustarTamano(); });
 
 let construido = false;
 async function entrarMundo(tipo){
+  if(state.current === 'aventador' && !CARS.some(c=>c.id==='aventador')){
+    toast('Cargando el Aventador… espera un segundo');
+    return;
+  }
   const overlay = $('worldLoading');
   const barra = $('worldBar');
   const texto = $('worldLoadTxt');

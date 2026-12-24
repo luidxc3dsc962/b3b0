@@ -108,6 +108,25 @@ h2{color:#0ff;margin:15px 0}
 .set-row label{color:#0ff;font-size:.9em;letter-spacing:1px}
 .set-row select,.set-row input[type=range]{width:100%;padding:9px;border-radius:8px;background:#1a1230;color:#fff;border:1px solid rgba(0,255,255,.4)}
 .set-row input[type=range]{padding:0;height:26px}
+/* --- Garaje 3D, códigos, regalos y cuenta --- */
+#garage3d{display:block;width:100%;max-width:420px;height:230px;margin:8px auto 0;border:2px solid #0ff;border-radius:12px;
+  background:radial-gradient(circle at 50% 30%,#241b3d 0%,#0a0714 75%);touch-action:none;cursor:grab}
+#garage3d:active{cursor:grabbing}
+.cam-row{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.cam-row button{padding:6px 10px;font-size:.78em;background:#1a1230;border:1px solid #0ff;color:#fff;border-radius:8px;cursor:pointer}
+.cam-row button.active{background:#0ff;color:#000;font-weight:bold}
+.code-input{display:flex;gap:8px;width:100%;max-width:520px;margin:10px 0}
+.code-input input{flex:1;padding:11px;border-radius:8px;background:#1a1230;color:#fff;border:1px solid #0ff;text-transform:uppercase;letter-spacing:2px}
+.code-list,.gift-grid,.account-list{width:100%;max-width:640px}
+.code-row,.gift-row,.account-row{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  background:rgba(255,255,255,.05);border-left:4px solid #ff0080;padding:10px 12px;margin:7px 0;border-radius:6px;font-size:.92em}
+.code-row.done,.gift-row.claimed{border-color:#0f8;opacity:.72}
+.gift-row.today{border-color:#fc0;box-shadow:0 0 14px rgba(255,204,0,.35)}
+.code-row code{background:#000;padding:2px 7px;border-radius:5px;color:#0ff;letter-spacing:2px}
+.mini-btn{padding:6px 12px;background:linear-gradient(135deg,#ff0080,#7928ca);border:0;color:#fff;border-radius:7px;cursor:pointer;font-weight:bold;font-size:.85em}
+.mini-btn:disabled{opacity:.4}
+.mini-btn.alt{background:#1a1230;border:1px solid #0ff}
+.stat-hero{text-align:center;margin:6px 0 12px;color:#0ff;letter-spacing:1px}
 </style></head><body>
 <div id="app">
 <div class="screen active" id="menu"><h1>STREET MACHINE</h1><div class="subtitle">MUNDO DE COCHES · HD</div>
@@ -121,6 +140,10 @@ h2{color:#0ff;margin:15px 0}
 <div class="menu-card" onclick="go('eventos');renderEventos()"><div class="icon">🎪</div><h3>EVENTOS</h3><p>Competiciones y premios</p></div>
 <div class="menu-card" onclick="go('records');renderRecords()"><div class="icon">📊</div><h3>RÉCORDS</h3><p>Estadísticas y marcas</p></div>
 <div class="menu-card" onclick="go('ajustes')"><div class="icon">⚙️</div><h3>AJUSTES</h3><p>Gráficos y controles</p></div>
+<div class="menu-card" onclick="go('regalos')"><div class="icon">🎁</div><h3>REGALOS</h3><p>Diario y semanal</p></div>
+<div class="menu-card" onclick="go('cuenta')"><div class="icon">👤</div><h3>CUENTA</h3><p>Guarda tu partida</p></div>
+<div class="menu-card" onclick="go('codigos')"><div class="icon">🔑</div><h3>CÓDIGOS</h3><p>Canjea recompensas</p></div>
+<div class="menu-card" id="cardCreador" style="display:none;border-color:#fc0" onclick="go('creador')"><div class="icon">🛠️</div><h3>CREADOR</h3><p>Solo administrador</p></div>
 </div></div>
 <div class="screen" id="raceMenu"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">SELECCIONA CARRERA</h2>
 <div class="menu-grid">
@@ -131,7 +154,17 @@ h2{color:#0ff;margin:15px 0}
 </div></div>
 <div class="screen" id="garage"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🔧 GARAJE</h2>
 <div class="garage-layout">
-<div class="car-display"><div id="carName"></div><svg id="carSvg" class="car-svg" viewBox="0 0 200 100"></svg><div id="carPrice" class="reward"></div></div>
+<div class="car-display"><div id="carName"></div><svg id="carSvg" class="car-svg" viewBox="0 0 200 100"></svg>
+<canvas id="garage3d" width="640" height="360"></canvas>
+<div class="cam-row" id="camGaraje">
+<button data-cam="completa" class="active">Completa</button>
+<button data-cam="frente">Frente</button>
+<button data-cam="lateral">Lateral</button>
+<button data-cam="trasera">Trasera</button>
+<button data-cam="rueda">Rueda</button>
+<button data-cam="aerea">Aérea</button>
+</div>
+<div id="carPrice" class="reward"></div></div>
 <div class="customize-panel">
 <div class="option-row"><label>🎨 COLOR</label><div class="color-options" id="colorOptions"></div></div>
 <div class="option-row"><label>🛞 LLANTAS</label><div class="select-row" id="wheelOptions"></div></div>
@@ -176,6 +209,12 @@ h2{color:#0ff;margin:15px 0}
 <div id="worldLoading"><h2>STREET MACHINE NEXT GEN</h2><div id="worldLoadBox"><div id="worldBar"></div></div><div id="worldLoadTxt">Cargando ciudad…</div></div>
 </div>
 <div class="screen" id="eventos"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🎪 EVENTOS</h2><div class="challenge-list" id="eventoList"></div></div>
+<div class="screen" id="regalos"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🎁 REGALOS</h2><div id="regalosBody" class="gift-grid"></div></div>
+<div class="screen" id="cuenta"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">👤 MI CUENTA</h2><div id="cuentaBody" class="account-list"></div></div>
+<div class="screen" id="codigos"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🔑 CÓDIGOS</h2>
+<div class="code-input"><input id="codeInput" placeholder="ESCRIBE TU CÓDIGO" maxlength="24" autocomplete="off"><button class="mini-btn" id="codeBtn">CANJEAR</button></div>
+<div id="codigosBody" class="code-list"></div></div>
+<div class="screen" id="creador"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🛠️ PANEL DE CREADOR</h2><div id="creadorBody" class="code-list"></div></div>
 <div class="screen" id="records"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">📊 RÉCORDS</h2><div id="recordList" style="width:100%;max-width:600px;display:flex;flex-direction:column;align-items:center"></div></div>
 <div class="screen" id="ajustes"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">⚙️ AJUSTES</h2>
 <div class="set-row"><label>CALIDAD GRÁFICA</label><select id="setCalidad"><option value="bajo">Baja — máximo rendimiento</option><option value="medio">Media — equilibrada</option><option value="alto">Alta — máxima nitidez</option></select></div>
@@ -190,7 +229,7 @@ h2{color:#0ff;margin:15px 0}
 <script>
 const CARS=[['starter','CIVIC LX',0,60,40,60,'sedan'],['muscle','MUSTANG GT',2000,80,70,50,'muscle'],['jdm','SKYLINE R34',4500,85,75,80,'jdm'],['super','FERRARI 488',9000,95,90,85,'super'],['hyper','LAMBORGHINI',18000,100,95,90,'hyper'],['legend','BUGATTI CHIRON',40000,100,100,95,'legend']].map(([id,name,price,baseSpeed,baseAccel,baseCtrl,shape])=>({id,name,price,baseSpeed,baseAccel,baseCtrl,shape}));
 const COLORS=['#ff0080','#00ffff','#ffcc00','#00ff88','#ff4400','#9900ff','#ffffff','#333333'];
-const CHALLENGES=[['c1','Gana tu primera carrera',1,'wins',500],['c2','Recorre 1000m en total',1000,'totalDist',800],['c3','Gana 5 carreras',5,'wins',2000],['c4','Alcanza 200 km/h',200,'maxSpeed',1500],['c5','Compra 3 coches',3,'owned',3000],['c6','Gana 10 carreras',10,'wins',5000],['c7','Recorre 5000m en total',5000,'totalDist',4000],['c8','Desbloquea todos los coches',6,'owned',10000]].map(([id,text,target,stat,reward])=>({id,text,target,stat,reward}));
+const CHALLENGES=[['c1','Gana tu primera carrera',1,'wins',500],['c2','Recorre 1000m en total',1000,'totalDist',800],['c3','Gana 5 carreras',5,'wins',2000],['c4','Alcanza 200 km/h',200,'maxSpeed',1500],['c5','Compra 3 coches',3,'owned',3000],['c6','Gana 10 carreras',10,'wins',5000],['c7','Recorre 5000m en total',5000,'totalDist',4000],['c8','Desbloquea todos los coches',6,'owned',10000],['c9','Pon el AVENTADOR a 300 km/h en la ciudad',300,'aventadorVel',8000]].map(([id,text,target,stat,reward])=>({id,text,target,stat,reward}));
 const base=()=>({color:'#ff0080',wheel:0,spoiler:1,engine:0});
 const $=id=>document.getElementById(id);
 let state=null;
@@ -204,6 +243,8 @@ function go(id){
   if(id==='garage')renderGarage();
   if(id==='challenges')renderChallenges();
   if(id==='collection')renderCollection();
+  if(id==='garage' && window.Garaje3D) Garaje3D.visible(true);
+  if(window.Meta && Meta.mostrar) Meta.mostrar(id);
 }
 function updateMenu(){$('money').textContent=state.money;$('wins').textContent=state.wins;$('owned').textContent=state.owned.length}
 function drawCar(svg,car,custom){
@@ -218,7 +259,7 @@ function drawCar(svg,car,custom){
 }
 let viewingCar=null;
 function renderGarage(){
-  viewingCar=viewingCar||CARS.find(c=>c.id===state.current);
+  viewingCar=viewingCar||CARS.find(c=>c.id===state.current)||CARS[0];
   const v=viewingCar,owned=state.owned.includes(v.id),b=$('buyBtn');
   $('carName').textContent=v.name;
   $('carPrice').textContent=owned?'✓ EN TU GARAJE':'💰 '+v.price;
@@ -227,6 +268,7 @@ function renderGarage(){
   b.onclick=owned?()=>{state.current=v.id;save();toast('Coche seleccionado');renderGarage()}:buyCar;
   const cu=state.custom[v.id]||(state.custom[v.id]=base());
   drawCar($('carSvg'),v);
+  if(window.Garaje3D){ try{ Garaje3D.actualizar(v, cu); }catch(e){} }
   const set=(k,val)=>{if(!owned)return toast('Primero compra el coche');cu[k]=val;save();renderGarage()};
   $('colorOptions').innerHTML='';
   COLORS.forEach(c=>{const d=document.createElement('div');d.className='color-dot'+(cu.color===c?' active':'');d.style.background=c;d.onclick=()=>set('color',c);$('colorOptions').appendChild(d)});
@@ -251,6 +293,7 @@ function buyCar(){
 }
 let race=null;
 function startRace(diff){
+  if(state.current==='aventador' && !CARS.some(c=>c.id==='aventador')){ toast('Cargando el Aventador… espera un segundo'); return; }
   const car=CARS.find(c=>c.id===state.current)||CARS[0],cu=state.custom[car.id]||(state.custom[car.id]=base()),e=cu.engine*8;
   const [obstacleRate,coinRate,goal,reward]={easy:[.015,.02,800,300],medium:[.025,.02,1200,600],hard:[.04,.025,1800,1200],endless:[.03,.02,Infinity,0]}[diff];
   race={car,custom:cu,maxSpd:(car.baseSpeed+e)*2.5,accel:(car.baseAccel+e)/100,ctrl:(car.baseCtrl+(cu.wheel===2?10:0))/100,settings:{obstacleRate,coinRate,goal,reward},playerX:250,speed:0,dist:0,money:0,coins:[],obstacles:[],roadOffset:0,keys:{}};
@@ -317,9 +360,35 @@ function renderCollection(){
 }
 updateMenu();
 </script>
-<script src="model.js"></script>
 <script src="race3d_hd.js"></script>
 <script src="ng_world.js"></script>
 <script src="ng_audio.js"></script>
 <script src="ng_game.js"></script>
+<script src="ng_garage3d.js"></script>
+<script src="ng_meta.js"></script>
+<script>
+// model.js pesa 6 MB: se carga en segundo plano para que el menú aparezca al instante.
+(function(){
+  function alCargar(){
+    try{ if(window.SM3D && SM3D.cargarAventador) SM3D.cargarAventador(); }catch(e){}
+    const act = document.querySelector('.screen.active');
+    try{
+      if(act && act.id==='garage' && typeof renderGarage==='function') renderGarage();
+      if(act && act.id==='collection' && typeof renderCollection==='function') renderCollection();
+      if(typeof updateMenu==='function') updateMenu();
+    }catch(e){}
+    window.dispatchEvent(new Event('modelo-listo'));
+  }
+  function cargar(){
+    const sc = document.createElement('script');
+    sc.src = 'model.js';
+    sc.async = true;
+    sc.onload = alCargar;
+    sc.onerror = function(){ console.warn('model.js no disponible'); };
+    document.body.appendChild(sc);
+  }
+  if(document.readyState === 'complete') cargar();
+  else window.addEventListener('load', cargar);
+})();
+</script>
 </body></html>
