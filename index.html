@@ -181,6 +181,7 @@ h2{color:#0ff;margin:15px 0}
 <div class="set-row"><label>CALIDAD GRÁFICA</label><select id="setCalidad"><option value="bajo">Baja — máximo rendimiento</option><option value="medio">Media — equilibrada</option><option value="alto">Alta — máxima nitidez</option></select></div>
 <div class="set-row"><label>SENSIBILIDAD DE DIRECCIÓN <span id="setSensVal">1.0x</span></label><input type="range" id="setSens" min="0.4" max="2" step="0.1" value="1"></div>
 <div class="set-row"><label>CÁMARA</label><select id="setCamara"><option value="0">Tercera persona</option><option value="1">Primera persona</option><option value="2">Cinemática</option></select></div>
+<div class="set-row"><label>SONIDO DEL MOTOR</label><select id="setSonido"><option value="1">Activado</option><option value="0">Silenciado</option></select></div>
 <div class="set-row"><label>CLIMA</label><select id="setClima"><option value="dinamico">Dinámico</option><option value="despejado">Despejado</option><option value="lluvia">Lluvia</option><option value="niebla">Niebla</option></select></div>
 <p class="subtitle" style="margin-top:20px;text-align:center">W A S D para conducir · ESPACIO freno de mano · C cámara · R recolocar</p>
 </div>
@@ -250,7 +251,7 @@ function buyCar(){
 }
 let race=null;
 function startRace(diff){
-  const car=CARS.find(c=>c.id===state.current),cu=state.custom[car.id],e=cu.engine*8;
+  const car=CARS.find(c=>c.id===state.current)||CARS[0],cu=state.custom[car.id]||(state.custom[car.id]=base()),e=cu.engine*8;
   const [obstacleRate,coinRate,goal,reward]={easy:[.015,.02,800,300],medium:[.025,.02,1200,600],hard:[.04,.025,1800,1200],endless:[.03,.02,Infinity,0]}[diff];
   race={car,custom:cu,maxSpd:(car.baseSpeed+e)*2.5,accel:(car.baseAccel+e)/100,ctrl:(car.baseCtrl+(cu.wheel===2?10:0))/100,settings:{obstacleRate,coinRate,goal,reward},playerX:250,speed:0,dist:0,money:0,coins:[],obstacles:[],roadOffset:0,keys:{}};
   go('race');requestAnimationFrame(raceLoop);
@@ -267,6 +268,11 @@ function raceLoop(){
   const W=500,H=600;
   race.speed=Math.min(race.maxSpd,race.speed+race.accel*.3);
   race.dist+=race.speed*.05;race.roadOffset=(race.roadOffset+race.speed*.5)%40;
+  if(window.MotorAventador){
+    if(race.car && race.car.id==='aventador' && state.ajustes.sonido!==false){
+      MotorAventador.iniciar();MotorAventador.actualizar(race.speed,race.keys.w||race.keys.arrowup);
+    } else if(MotorAventador.activo){ MotorAventador.detener(); }
+  }
   const move=5*race.ctrl+2;
   if(race.keys.arrowleft||race.keys.a)race.playerX-=move;
   if(race.keys.arrowright||race.keys.d)race.playerX+=move;
@@ -314,5 +320,6 @@ updateMenu();
 <script src="model.js"></script>
 <script src="race3d_hd.js"></script>
 <script src="ng_world.js"></script>
+<script src="ng_audio.js"></script>
 <script src="ng_game.js"></script>
 </body></html>

@@ -12,6 +12,8 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Ciclo de día y noche completo, con amanecer, atardecer, noche estrellada y farolas que se encienden solas.
 - Clima dinámico: despejado, lluvia con calzada mojada y niebla.
 - Cuatro modos de mundo abierto: libre, carreras callejeras, autopista y Night Rush, con checkpoints luminosos y recompensas en dinero.
+- Carreras contra rivales: 2 o 3 coches bot salen contigo, recorren la misma ruta de checkpoints por la ciudad, frenan en las curvas y esquivan tráfico. El HUD muestra tu puesto (P1/4) y si un rival llega antes, pierdes la carrera.
+- Sonido real de motor para el Lamborghini Aventador: el clip `sonidos/aventador.mp3` suena en bucle y cambia de tono y volumen según la velocidad y el acelerador.
 - Eventos con progreso, récords y estadísticas, ajustes de calidad, sensibilidad y cámara.
 - HUD con velocímetro animado de aguja, minimapa que gira con el coche, reloj, clima y barra de integridad del vehículo.
 - Todo lo anterior del juego sigue en pie: garaje con 7 coches, 8 colores, llantas, alerones y motores, carreras con dificultad, 8 desafíos y colección.
@@ -46,6 +48,10 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 ### Aventador Roadster en el garaje
 
 ![Lamborghini Aventador Roadster en el garaje con sus estadísticas](capturas/07-aventador.png)
+
+### Carrera contra rivales en el mundo abierto
+
+![Carrera callejera contra tres coches rivales por las avenidas de la ciudad](capturas/08-rivales.png)
 
 ## Cómo jugar en local
 
@@ -95,7 +101,7 @@ Cada pieza del modelo viene como `[clave, posiciones, índices]`, con la clave e
 | Recolocar el coche | R | — |
 | Salir al menú | Botón Salir | Botón Salir |
 
-La primera persona, la tercera persona y la cámara cinemática se eligen con la tecla C o desde Ajustes, donde también se regulan la sensibilidad de dirección, la calidad gráfica y el clima.
+La primera persona, la tercera persona y la cámara cinemática se eligen con la tecla C o desde Ajustes, donde también se regulan la sensibilidad de dirección, la calidad gráfica, el clima y el sonido del motor.
 
 ## Calidad gráfica
 
@@ -126,12 +132,16 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - `index.html`: menús, HUD, pantallas nuevas y estilos.
 - `race3d_hd.js`: motor del juego original mejorado en HD, expone `window.SM3D` para que el mundo abierto reutilice coches, materiales y luces.
 - `ng_world.js`: ciudad, iluminación, clima, tráfico, peatones, colisiones y minimapa.
-- `ng_game.js`: física del mundo abierto, cámara, HUD, modos, eventos, récords, ajustes y guardado.
+- `ng_game.js`: física del mundo abierto, cámara, HUD, modos, rivales de las carreras, eventos, récords, ajustes y guardado.
+- `ng_audio.js`: sonido del motor del Aventador, con bucle, cambio de tono por velocidad y silencio desde Ajustes.
+- `sonidos/aventador.mp3`: el clip de motor que usa el Aventador.
 - `model.js`: el Aventador Roadster, incluido en el repositorio.
 
 ## Límites conocidos
 
-- El mundo abierto es una ciudad grande pero acotada: al salir de los límites el juego te devuelve a la calzada.
+- El mundo abierto es una ciudad grande pero acotada: si el coche acaba fuera de los límites, el juego lo devuelve solo al cruce más cercano, y la tecla R lo recoloca cuando quieras.
+- Los rivales de las carreras chocan con los edificios y frenan por el tráfico, pero no tienen choque físico contra tu coche: se esquivan entre ellos y contigo.
+- El sonido del motor usa un único clip en bucle con cambio de tono, no muestras por régimen como un motor simulado.
 - La autopista elevada es parte del paisaje; el modo Autopista es una carrera por las avenidas del perímetro, no un circuito elevado.
 - El suelo del mundo es plano: no hay rampas ni saltos.
 - El tráfico y los peatones usan rutas fijas por manzanas, no navegación completa por toda la ciudad.

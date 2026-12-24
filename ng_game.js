@@ -299,9 +299,32 @@ function actualizarHud(){
 const MODO = { tipo:'libre', objetivo:null, anillo:null, haz:null, indice:0, total:0, t:0, premio:0, activo:false };
 const RECOMPENSAS = {calle:600, autopista:900, night:1400};
 
-function puntoAleatorio(){
-  const i = Math.random()*NG.GRID|0, j = Math.random()*NG.GRID|0;
-  return {x: NG.calle(i), z: NG.calle(j)};
+function puntoAleatorio(minDist){
+  const min = minDist || 70;
+  let p = {x:0, z:0}, intentos = 0;
+  do{
+    const i = Math.random()*NG.GRID|0, j = Math.random()*NG.GRID|0;
+    p = {x: NG.calle(i), z: NG.calle(j)};
+    intentos++;
+  } while(intentos < 14 && Math.hypot(p.x-P.x, p.z-P.z) < min);
+  return p;
+}
+
+// Ruta completa de la carrera: los rivales conocen todos los puntos
+function crearRuta(n){
+  const ruta = [];
+  let previo = {x: P.x, z: P.z};
+  for(let k = 0; k < n; k++){
+    let p = {x:0, z:0}, intentos = 0;
+    do{
+      const i = Math.random()*NG.GRID|0, j = Math.random()*NG.GRID|0;
+      p = {x: NG.calle(i), z: NG.calle(j)};
+      intentos++;
+    } while(intentos < 20 && Math.hypot(p.x-previo.x, p.z-previo.z) < 80);
+    ruta.push(p);
+    previo = p;
+  }
+  return ruta;
 }
 
 function crearMarcador(pos){
@@ -335,17 +358,20 @@ function iniciarModo(tipo){
   }
   const n = tipo === 'night' ? 7 : tipo === 'autopista' ? 5 : 6;
   MODO.total = n;
+  MODO.ruta = crearRuta(n);
+  MODO.derrota = null;
   MODO.premio = RECOMPENSAS[tipo] || 600;
   if(tipo === 'night'){ NG.tiempo = 23.2; NG.clima = 'lluvia'; }
   if(tipo === 'autopista'){ NG.clima = 'despejado'; }
   P.dano = 0;
+  crearBots(tipo === 'autopista' ? 2 : 3);
   siguienteCheckpoint();
   fijarMision('Ve al punto marcado — 0/'+MODO.total);
 }
 
 function siguienteCheckpoint(){
   if(MODO.indice >= MODO.total){ terminarModo(true); return; }
-  const p = puntoAleatorio();
+  const p = (MODO.ruta && MODO.ruta[MODO.indice]) || puntoAleatorio();
   MODO.objetivo = p;
   crearMarcador(p);
   MODO.indice++;
@@ -359,7 +385,9 @@ function fijarMision(txt){
 function terminarModo(exito){
   MODO.activo = false;
   MODO.objetivo = null;
+  limpiarBots();
   if(MODO.anillo){ NG.quitar(MODO.anillo); MODO.anillo = null; }
+  if(MODO.haz){ NG.quitar(MODO.haz); MODO.haz = null; }
   const tipo = MODO.tipo;
   if(exito){
     const bono = Math.max(0, Math.round((180 - MODO.t) * 8));
@@ -373,8 +401,149 @@ function terminarModo(exito){
     revisarEventos();
     toast('🏆 '+(tipo==='night'?'NIGHT RUSH':tipo==='autopista'?'AUTOPISTA':'CALLEJERA')+' completada\n⏱️ '+MODO.t.toFixed(1)+'s · 💰 +'+premio);
     fijarMision('¡Completado! +'+premio+'💰 — modo libre');
+  } else {
+    toast(MODO.derrota || '💨 Has perdido la carrera');
+    fijarMision('Carrera perdida — modo libre');
   }
+  MODO.derrota = null;
+  MODO.ruta = null;
   MODO.tipo = 'libre';
+}
+
+/* ----------------------------- RIVALES ----------------------------- */
+const BOTS = [];
+const BOT_DATOS = [
+  {shape:'super',  color:'#ff3b30'},
+  {shape:'hyper',  color:'#2ee66b'},
+  {shape:'muscle', color:'#3fa9ff'},
+  {shape:'jdm',    color:'#ffd23f'}
+];
+
+function limpiarBots(){
+  for(const b of BOTS){ if(b.g) NG.quitar(b.g); }
+  BOTS.length = 0;
+}
+
+function crearBots(n){
+  limpiarBots();
+  if(!MODO.activo) return;
+  const velP = (P.stats && P.stats.velMax) || 30;
+  for(let k = 0; k < n && k < BOT_DATOS.length; k++){
+    const d = BOT_DATOS[k];
+    const g = S.carro(d.shape, d.color, 1, 1);
+    g.scale.setScalar(.9);
+    const bx = P.x + (k % 2 ? 3.4 : -3.4);
+    const bz = P.z - 8 - k * 7;
+    g.position.set(bx, 0, bz);
+    g.rotation.set(0, Math.PI, 0);
+    NG.agregar(g);
+    BOTS.push({
+      g: g, x: bx, z: bz, yaw: 0, vel: 0, idx: 0,
+      velMax: velP * (.72 + k * .05),
+      nombre: 'RIVAL ' + (k + 1)
+    });
+  }
+}
+
+function normalizarAng(a){
+  while(a > Math.PI) a -= Math.PI * 2;
+  while(a < -Math.PI) a += Math.PI * 2;
+  return a;
+}
+
+// Navegación por la rejilla: los rivales van de cruce en cruce por la calzada
+function indicesCalle(x, z){
+  return {
+    i: Math.max(0, Math.min(NG.GRID, Math.round((x + NG.HALF) / NG.PITCH))),
+    j: Math.max(0, Math.min(NG.GRID, Math.round((z + NG.HALF) / NG.PITCH)))
+  };
+}
+
+function waypointBot(b, tgt){
+  const bi = indicesCalle(b.x, b.z), ti = indicesCalle(tgt.x, tgt.z);
+  const dV = Math.abs(b.x - NG.calle(bi.i)), dH = Math.abs(b.z - NG.calle(bi.j));
+  const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw);
+  if(dV < 5 && dH < 5){
+    if(ti.j !== bi.j){
+      return {x: NG.calle(bi.i), z: NG.calle(bi.j + Math.sign(ti.j - bi.j))};
+    }
+    if(ti.i !== bi.i){
+      return {x: NG.calle(bi.i + Math.sign(ti.i - bi.i)), z: NG.calle(bi.j)};
+    }
+    return tgt;
+  }
+  if(dV < dH){
+    const sig = Math.abs(fz) > .1 ? Math.sign(fz) : 1;
+    return {x: NG.calle(bi.i), z: NG.calle(Math.max(0, Math.min(NG.GRID, bi.j + sig)))};
+  }
+  const sig = Math.abs(fx) > .1 ? Math.sign(fx) : 1;
+  return {x: NG.calle(Math.max(0, Math.min(NG.GRID, bi.i + sig))), z: NG.calle(bi.j)};
+}
+
+function perderPorBot(b){
+  if(!MODO.activo) return;
+  MODO.derrota = '💨 ' + b.nombre + ' ha ganado la carrera';
+  terminarModo(false);
+}
+
+function actualizarBots(dt){
+  if(!BOTS.length || !MODO.activo) return;
+  const ruta = MODO.ruta || [];
+  for(const b of BOTS){
+    if(b.idx >= MODO.total) continue;
+    const meta = ruta[b.idx] || MODO.objetivo;
+    if(!meta) continue;
+    if(Math.hypot(meta.x - b.x, meta.z - b.z) < 11){
+      b.idx++;
+      if(b.idx >= MODO.total){ perderPorBot(b); return; }
+      continue;
+    }
+    const obj = waypointBot(b, meta);
+    const dx = obj.x - b.x, dz = obj.z - b.z;
+    let deseo = Math.atan2(dx, dz);
+    // separación respecto a otros rivales y al jugador
+    let sx = 0, sz = 0;
+    const otros = BOTS.filter(o => o !== b);
+    otros.push({x: P.x, z: P.z});
+    for(const o of otros){
+      const ox = b.x - o.x, oz = b.z - o.z;
+      const dd = Math.hypot(ox, oz);
+      if(dd > 0.001 && dd < 5.5){
+        sx += ox / dd * (5.5 - dd);
+        sz += oz / dd * (5.5 - dd);
+      }
+    }
+    if(sx || sz){
+      const angSep = Math.atan2(sx, sz);
+      deseo += normalizarAng(angSep - deseo) * .35;
+    }
+    const dyaw = normalizarAng(deseo - b.yaw);
+    const giroMax = 2.4 * dt;
+    b.yaw += Math.max(-giroMax, Math.min(giroMax, dyaw));
+    // frena en las curvas cerradas
+    const factor = 1 - Math.min(.72, Math.abs(dyaw) / 1.5);
+    const objetivoVel = b.velMax * factor;
+    const acel = b.vel < objetivoVel ? 7 : -16;
+    b.vel = Math.max(0, Math.min(b.velMax, b.vel + acel * dt));
+    const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw);
+    let nx = b.x + fx * b.vel * dt, nz = b.z + fz * b.vel * dt;
+    if(NG.fuera(nx, nz)){ nx = b.x; nz = b.z; b.vel *= .3; }
+    const empuje = NG.colision(nx, nz, 1.4);
+    if(empuje){ nx += empuje.x; nz += empuje.z; b.vel *= .5; }
+    if(NG.choqueTrafico && NG.choqueTrafico(nx, nz)) b.vel *= .55;
+    b.x = nx; b.z = nz;
+    if(b.g){
+      b.g.position.set(b.x, 0, b.z);
+      b.g.rotation.set(0, b.yaw + Math.PI, 0);
+      b.g.rotation.z += -Math.max(-1, Math.min(1, dyaw)) * .05 * Math.min(1, b.vel / 20);
+    }
+  }
+}
+
+function posicionCarrera(){
+  let delante = 0;
+  for(const b of BOTS){ if(b.idx > MODO.indice - 1) delante++; }
+  return delante + 1;
 }
 
 /* ----------------------------- EVENTOS ----------------------------- */
@@ -452,12 +621,23 @@ window.addEventListener('keydown', e=>{
 window.addEventListener('keyup', e=>{ teclas[e.code] = false; });
 window.addEventListener('blur', ()=>{ for(const k in teclas) teclas[k] = false; });
 
-function reubicar(){
+function reubicar(silencioso){
   const i = Math.round((P.x+NG.HALF)/NG.PITCH), j = Math.round((P.z+NG.HALF)/NG.PITCH);
   P.x = NG.calle(Math.max(0,Math.min(NG.GRID,i)));
   P.z = NG.calle(Math.max(0,Math.min(NG.GRID,j)));
   P.vel = 0; P.yaw = 0; P.dano = Math.max(0, P.dano-20);
-  toast('🚗 Coche recolocado');
+  if(!silencioso) toast('🚗 Coche recolocado');
+}
+
+// Si el coche acabó fuera de la ciudad (por un salto o un tirón), lo devolvemos solo
+let ultimaRecuperacion = 0;
+function recuperarMundo(){
+  const ahora = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  reubicar(true);
+  if(ahora - ultimaRecuperacion > 2500){
+    ultimaRecuperacion = ahora;
+    toast('🧭 Has salido del mapa: coche devuelto a la ciudad');
+  }
 }
 
 function enlazarTactil(){
@@ -484,8 +664,10 @@ function frame(t){
   ultimo = t;
 
   fisica(dt);
+  if(NG.fuera(P.x, P.z)) recuperarMundo();
   if(MODO.activo){ MODO.t += dt; }
   NG.actualizar(dt, P);
+  actualizarBots(dt);
 
   // postura del coche
   if(P.coche){
@@ -514,7 +696,22 @@ function frame(t){
     if(MODO.anillo){ MODO.anillo.rotation.y += dt*.6; }
     const d = Math.hypot(MODO.objetivo.x-P.x, MODO.objetivo.z-P.z);
     if(d < 8){ siguienteCheckpoint(); }
-    fijarMision('Punto '+(MODO.indice)+'/'+MODO.total+' · '+MODO.t.toFixed(1)+'s · '+Math.round(d)+'m');
+    if(MODO.activo && MODO.objetivo){
+      const tot = BOTS.length + 1;
+      const puesto = tot > 1 ? 'P'+posicionCarrera()+'/'+tot+' · ' : '';
+      fijarMision(puesto+'Punto '+(MODO.indice)+'/'+MODO.total+' · '+MODO.t.toFixed(1)+'s · '+Math.round(d)+'m');
+    }
+  }
+
+  // sonido del motor del Aventador
+  if(window.MotorAventador){
+    const esAventador = P.stats && P.stats.car && P.stats.car.id === 'aventador';
+    if(esAventador && state.ajustes.sonido !== false){
+      MotorAventador.iniciar();
+      MotorAventador.actualizar(Math.abs(P.vel) * 3.6, P.control.arriba);
+    } else if(MotorAventador.activo){
+      MotorAventador.detener();
+    }
   }
 
   actualizarCamara(dt);
@@ -603,7 +800,9 @@ function salirMundo(){
   // soltar teclas y botones táctiles para no arrancar acelerando al volver
   for(const k in teclas) teclas[k] = false;
   document.querySelectorAll('#touch .pad-btn').forEach(b=>b.classList.remove('on'));
+  limpiarBots();
   if(P.coche) NG.quitar(P.coche), P.coche = null;
+  if(window.MotorAventador) MotorAventador.detener();
   save();
   go('menu');
   if(typeof updateMenu === 'function') updateMenu();
@@ -631,6 +830,15 @@ function initAjustes(){
       state.ajustes.sensibilidad = parseFloat(sens.value);
       if(sensV) sensV.textContent = state.ajustes.sensibilidad.toFixed(1)+'x';
       save();
+    };
+  }
+  const son = $('setSonido');
+  if(son){
+    son.value = (state.ajustes.sonido === false) ? '0' : '1';
+    son.onchange = ()=>{
+      state.ajustes.sonido = son.value === '1';
+      if(window.MotorAventador) MotorAventador.silenciar(!state.ajustes.sonido);
+      save(); toast('Sonido del motor: '+(state.ajustes.sonido ? 'activado' : 'silenciado'));
     };
   }
   const camSel = $('setCamara');
@@ -665,7 +873,7 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.hidden && activo) save();
 });
 
-window.NGMotor = {P, MODO, entrarMundo, salirMundo, camara:()=>cam, teclas};
+window.NGMotor = {P, MODO, entrarMundo, salirMundo, camara:()=>cam, teclas, BOTS, reubicar, recuperarMundo, posicionCarrera, iniciarModo};
 
 initBotones();
 initAjustes();
