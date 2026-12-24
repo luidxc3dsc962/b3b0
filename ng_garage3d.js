@@ -62,7 +62,7 @@
     const r = Math.max(tam.x, tam.y, tam.z) || 3;
 
     const vistas = {
-      completa: {p: [r*.95, tam.y*.72, -r*.95], fov: 36, look: [0, 0, 0]},
+      completa: {p: [r*1.12, tam.y*.85, -r*1.12], fov: 38, look: [0, 0, 0]},
       frente:   {p: [0, tam.y*.55, -r*1.22], fov: 32, look: [0, 0, 0]},
       lateral:  {p: [r*1.2, tam.y*.5, 0], fov: 34, look: [0, 0, 0]},
       trasera:  {p: [0, tam.y*.6, r*1.22], fov: 33, look: [0, 0, 0]},
