@@ -17,6 +17,8 @@ const INF = {
   radio: 360,          // distancia a la que se genera un trozo
   olvido: 620,         // distancia a la que se retira
   trozos: new Map(),   // clave -> {grupo, cajas, cx, cz}
+  pendientes: [],      // trozos apuntados y aun sin construir
+  porCuadro: 3,        // trozos que se construyen como maximo en un fotograma
   generados: 0,
   listo: false
 };
@@ -122,6 +124,7 @@ const geoPoste = new T.CylinderGeometry(.16,.16,7,6);
 const geoFoco = new T.BoxGeometry(.9,.3,.5);
 const geoPiso = new T.PlaneGeometry(LADO, LADO);
 const geoDash = new T.BoxGeometry(.16,.02,2.6);
+const geoCalle = new T.PlaneGeometry(1, 1);
 
 /* ----------------------------- PIEZAS POR TROZO ----------------------------- */
 function construirTrozo(cx, cz){
@@ -138,18 +141,24 @@ function construirTrozo(cx, cz){
   piso.position.set(x0 + LADO/2, -0.46, z0 + LADO/2);
   g.add(piso);
 
-  // calles: una por cada línea de la rejilla que cae dentro del trozo
+  // calles: una por cada línea de la rejilla que cae dentro del trozo.
+  // van instanciadas para que el trozo entero cueste dos dibujados y no ocho
+  const callesV = new T.InstancedMesh(geoCalle, matAsfalto, INF.bloques + 1);
+  const callesH = new T.InstancedMesh(geoCalle, matAsfaltoH, INF.bloques + 1);
   for(let k=0; k<=INF.bloques; k++){
-    const v = new T.Mesh(new T.PlaneGeometry(NG.ROAD, LADO), matAsfalto);
-    v.rotation.x = -Math.PI/2;
-    v.position.set(calle(i0 + k), 0.004, z0 + LADO/2);
-    g.add(v);
-
-    const h = new T.Mesh(new T.PlaneGeometry(LADO, NG.ROAD), matAsfaltoH);
-    h.rotation.x = -Math.PI/2;
-    h.position.set(x0 + LADO/2, 0.006, calle(j0 + k));
-    g.add(h);
+    o.rotation.set(-Math.PI/2, 0, 0);
+    o.position.set(calle(i0 + k), .004, z0 + LADO/2);
+    o.scale.set(NG.ROAD, LADO, 1);
+    o.updateMatrix(); callesV.setMatrixAt(k, o.matrix);
+    o.position.set(x0 + LADO/2, .006, calle(j0 + k));
+    o.scale.set(LADO, NG.ROAD, 1);
+    o.updateMatrix(); callesH.setMatrixAt(k, o.matrix);
   }
+  callesV.instanceMatrix.needsUpdate = true;
+  callesH.instanceMatrix.needsUpdate = true;
+  callesV.frustumCulled = false;
+  callesH.frustumCulled = false;
+  g.add(callesV, callesH);
 
   // lineas discontinuas de la calzada, iguales a las de la ciudad original
   const porLinea = Math.floor(LADO / 6);
@@ -268,7 +277,7 @@ function retirarTrozo(t){
   t.grupo.traverse(o=>{
     if(o.isMesh && o.geometry && o.geometry !== geoEdif && o.geometry !== geoAcera &&
        o.geometry !== geoPoste && o.geometry !== geoFoco && o.geometry !== geoPiso &&
-       o.geometry !== geoDash){
+       o.geometry !== geoDash && o.geometry !== geoCalle){
       o.geometry.dispose();
     }
   });
@@ -294,26 +303,30 @@ function enCiudadOriginal(cx, cz){
   return toca(x0,x1,-HALF,HALF) && toca(z0,z1,-HALF,HALF);
 }
 
-function actualizarTrozos(px, pz){
+/* La ciudad crece por trozos, pero no todos en el mismo fotograma: se apuntan
+   en una cola y se construyen unos pocos por cuadro para que en equipos lentos
+   no se note un tiron al entrar en zona nueva. */
+function planearTrozos(px, pz){
   if(!INF.activo) return;
   const base = trozoDe(px, pz);
   const r = Math.ceil(INF.radio / LADO) + 1;
-  const necesarios = [];
+  const lista = [];
   for(let dx=-r; dx<=r; dx++){
     for(let dz=-r; dz<=r; dz++){
       const cx = base.cx + dx, cz = base.cz + dz;
       const mx = calle(cx * INF.bloques) + LADO/2;
       const mz = calle(cz * INF.bloques) + LADO/2;
-      if(Math.hypot(mx - px, mz - pz) > INF.radio) continue;
+      const d = Math.hypot(mx - px, mz - pz);
+      if(d > INF.radio) continue;
       if(enCiudadOriginal(cx, cz)) continue;    // la ciudad original ya está ahí
-      necesarios.push(cx + ',' + cz);
-      if(!INF.trozos.has(cx + ',' + cz)){
-        const t = construirTrozo(cx, cz);
-        for(const c of t.cajas) NG.cajas.push(c);
-        INF.trozos.set(cx + ',' + cz, t);
-      }
+      const clave = cx + ',' + cz;
+      if(INF.trozos.has(clave)) continue;
+      lista.push({clave, cx, cz, d});
     }
   }
+  // primero los trozos mas cercanos al jugador
+  lista.sort((a, b)=>a.d - b.d);
+  INF.pendientes = lista;
   // retirar lo que queda lejos
   for(const [clave, t] of INF.trozos){
     const mx = calle(t.cx * INF.bloques) + LADO/2;
@@ -322,6 +335,23 @@ function actualizarTrozos(px, pz){
       retirarTrozo(t);
       INF.trozos.delete(clave);
     }
+  }
+}
+
+function construirPendientes(px, pz){
+  let hechos = 0;
+  while(INF.pendientes.length && hechos < INF.porCuadro){
+    const p = INF.pendientes.shift();
+    if(INF.trozos.has(p.clave)) continue;
+    if(enCiudadOriginal(p.cx, p.cz)) continue;
+    // si el jugador ya se alejó, este trozo ya no hace falta
+    const mx = calle(p.cx * INF.bloques) + LADO/2;
+    const mz = calle(p.cz * INF.bloques) + LADO/2;
+    if(Math.hypot(mx - px, mz - pz) > INF.radio) continue;
+    const t = construirTrozo(p.cx, p.cz);
+    for(const c of t.cajas) NG.cajas.push(c);
+    INF.trozos.set(p.clave, t);
+    hechos++;
   }
 }
 
@@ -368,6 +398,8 @@ INF.activar = function(){
     aguaLarga.position.set(-HALF - 160, -0.27, 0);
     NG.agregar(aguaLarga);
   }
+  INF.pendientes = [];
+  ultimoX = 1e9; ultimoZ = 1e9;
   INF.listo = true;
   return true;
 };
@@ -383,6 +415,7 @@ INF.desactivar = function(){
   }
   for(const [, t] of INF.trozos) retirarTrozo(t);
   INF.trozos.clear();
+  INF.pendientes = [];
   if(aguaLarga){ NG.quitar(aguaLarga); aguaLarga.geometry.dispose(); aguaLarga = null; }
   return true;
 };
@@ -391,9 +424,11 @@ INF.desactivar = function(){
 let ultimoX = 1e9, ultimoZ = 1e9;
 INF.actualizar = function(dt, x, z){
   if(!INF.activo) return;
-  if(Math.hypot(x - ultimoX, z - ultimoZ) < 24) return;
-  ultimoX = x; ultimoZ = z;
-  actualizarTrozos(x, z);
+  if(Math.hypot(x - ultimoX, z - ultimoZ) >= 24){
+    ultimoX = x; ultimoZ = z;
+    planearTrozos(x, z);
+  }
+  if(INF.pendientes.length) construirPendientes(x, z);
 };
 
 INF.estado = function(){

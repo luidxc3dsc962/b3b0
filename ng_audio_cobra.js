@@ -7,6 +7,8 @@
    que elige el motor del coche que conduces y apaga el resto.
 */
 (function(){
+  /* el V8 suena por debajo de la musica, igual que el resto de los motores */
+  const VOLUMEN_MOTOR = .62;
   const C = {
     activo: false,
     encendido: false,
@@ -204,7 +206,7 @@
       }
       filtro.frequency.setTargetAtTime(corte, ctx.currentTime, .06);
       if(gananciaRuido) gananciaRuido.gain.setTargetAtTime(.02 + (acelerando ? .05 : .015), ctx.currentTime, .08);
-      maestro.gain.setTargetAtTime(C.silencio ? 0 : vol, ctx.currentTime, .05);
+      maestro.gain.setTargetAtTime(C.silencio ? 0 : vol * VOLUMEN_MOTOR, ctx.currentTime, .05);
     }catch(e){}
   };
 
@@ -231,7 +233,7 @@
       encendido: C.encendido,
       arrancando: C.arrancando,
       disponible: !!porNodos,
-      volumen: Math.round(vol * 100) / 100,
+      volumen: Math.round(vol * VOLUMEN_MOTOR * 100) / 100,
       rpm: Math.round(f0),
       filtro: Math.round(corte),
       porNodos: porNodos,

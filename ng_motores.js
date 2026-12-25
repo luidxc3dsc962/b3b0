@@ -10,6 +10,8 @@
    ===================================================================== */
 (function(){
 const CA = window.AudioContext || window.webkitAudioContext;
+/* los motores suenan por debajo de la musica: este factor deja aire para ella */
+const VOLUMEN_MOTOR = .62;
 
 /* Cada perfil describe un motor:
    idle/rev  ralenti y cuanto sube la frecuencia base con las vueltas
@@ -341,7 +343,7 @@ M.actualizar = function(kmh, gas){
       turboGan.gain.setTargetAtTime(p.turbo.g * carga, ctx.currentTime, .12);
       turboOsc.frequency.setTargetAtTime(p.turbo.min + (p.turbo.max - p.turbo.min) * rpm, ctx.currentTime, .1);
     }
-    maestro.gain.setTargetAtTime(M.silencio ? 0 : vol, ctx.currentTime, .05);
+    maestro.gain.setTargetAtTime(M.silencio ? 0 : vol * VOLUMEN_MOTOR, ctx.currentTime, .05);
   }catch(e){}
 };
 
@@ -367,7 +369,7 @@ M.estado = function(){
     coche: M.coche,
     arrancando: M.arrancando,
     disponible: porNodos,
-    volumen: Math.round(vol * 100) / 100,
+    volumen: Math.round(vol * VOLUMEN_MOTOR * 100) / 100,
     rpm: Math.round(f0),
     filtro: Math.round(corte),
     error: M.error

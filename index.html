@@ -186,6 +186,7 @@ h2{color:#0ff;margin:15px 0}
 <div class="option-row"><label>🛞 LLANTAS</label><div class="select-row" id="wheelOptions"></div></div>
 <div class="option-row"><label>🏎️ SPOILER</label><div class="select-row" id="spoilerOptions"></div></div>
 <div class="option-row"><label>⚙️ MOTOR</label><div class="select-row" id="engineOptions"></div></div>
+<div class="option-row"><label>🔊 PROBAR MOTOR</label><div class="select-row"><select id="probarMotorSel" style="min-width:150px"></select><button class="btn small" onclick="probarMotor()">▶ ESCUCHAR</button></div></div>
 <div class="stat-bar"><div class="name">VEL</div><div class="bar"><div class="fill" id="statSpeed"></div></div></div>
 <div class="stat-bar"><div class="name">ACEL</div><div class="bar"><div class="fill" id="statAccel"></div></div></div>
 <div class="stat-bar"><div class="name">CTRL</div><div class="bar"><div class="fill" id="statCtrl"></div></div></div>
@@ -246,6 +247,8 @@ h2{color:#0ff;margin:15px 0}
 <script>
 const CARS=[['starter','CIVIC LX',0,60,40,60,'sedan'],['muscle','MUSTANG GT',2000,80,70,50,'muscle'],['jdm','SKYLINE R34',4500,85,75,80,'jdm'],['super','FERRARI 488',9000,95,90,85,'super'],['hyper','LAMBORGHINI',18000,100,95,90,'hyper'],['legend','BUGATTI CHIRON',40000,100,100,95,'legend']].map(([id,name,price,baseSpeed,baseAccel,baseCtrl,shape])=>({id,name,price,baseSpeed,baseAccel,baseCtrl,shape}));
 const COLORS=['#ff0080','#00ffff','#ffcc00','#00ff88','#ff4400','#9900ff','#ffffff','#333333'];
+/* motores que se pueden escuchar desde el garaje */
+const MOTORES_PRUEBA=[['starter','CIVIC LX'],['muscle','MUSTANG GT'],['jdm','SKYLINE R34'],['super','FERRARI 488'],['hyper','LAMBORGHINI'],['legend','BUGATTI CHIRON'],['aventador','AVENTADOR ROADSTER'],['cobra','MUSTANG COBRA R']];
 const CHALLENGES=[['c1','Gana tu primera carrera',1,'wins',500],['c2','Recorre 1000m en total',1000,'totalDist',800],['c3','Gana 5 carreras',5,'wins',2000],['c4','Alcanza 200 km/h',200,'maxSpeed',1500],['c5','Compra 3 coches',3,'owned',3000],['c6','Gana 10 carreras',10,'wins',5000],['c7','Recorre 5000m en total',5000,'totalDist',4000],['c8','Desbloquea todos los coches',6,'owned',10000],['c9','Pon el AVENTADOR a 300 km/h en la ciudad',300,'aventadorVel',8000],['c10','Pon el MUSTANG COBRA R a 290 km/h en la ciudad',290,'cobraVel',9000]].map(([id,text,target,stat,reward])=>({id,text,target,stat,reward}));
 const base=()=>({color:'#ff0080',wheel:0,spoiler:1,engine:0});
 const $=id=>document.getElementById(id);
@@ -266,6 +269,36 @@ function go(id){
   if(window.Meta && Meta.mostrar) Meta.mostrar(id);
 }
 function updateMenu(){$('money').textContent=state.money;$('wins').textContent=state.wins;$('owned').textContent=state.owned.length}
+/* Escucha desde el garaje: arranca el motor elegido, sube de vueltas y lo apaga */
+let bucleMotor=null;
+function probarMotor(){
+  const sel=$('probarMotorSel');
+  if(!sel||!window.MotorAuto)return;
+  if(bucleMotor){clearInterval(bucleMotor);bucleMotor=null;}
+  MotorAuto.detener();
+  if(state.ajustes&&state.ajustes.sonido===false){toast('El sonido del motor está silenciado en Ajustes');return;}
+  const id=sel.value, nombre=sel.options[sel.selectedIndex].textContent;
+  if(!MotorAuto.iniciar(id)){toast('Ese motor no está disponible');return;}
+  toast('Escuchando: '+nombre);
+  const t0=(typeof performance!=='undefined'?performance.now():Date.now());
+  bucleMotor=setInterval(()=>{
+    const g=document.getElementById('garage');
+    if(!g||!g.classList.contains('active')||!window.MotorAuto){clearInterval(bucleMotor);bucleMotor=null;if(window.MotorAuto)MotorAuto.detener();return;}
+    const t=((typeof performance!=='undefined'?performance.now():Date.now())-t0)/1000;
+    if(t>5){clearInterval(bucleMotor);bucleMotor=null;MotorAuto.detener();return;}
+    let kmh=0,gas=false;
+    if(t>1.4&&t<3.6){const k=(t-1.4)/2.2;kmh=Math.round(160*Math.sin(k*Math.PI));gas=t<2.6;}
+    else if(t>=3.6)kmh=0;
+    MotorAuto.actualizar(id,kmh,gas);
+  },40);
+}
+function llenarMotoresPrueba(){
+  const s=$('probarMotorSel');
+  if(!s||s.options.length)return;
+  MOTORES_PRUEBA.forEach(([id,n])=>{const o=document.createElement('option');o.value=id;o.textContent=n;s.appendChild(o);});
+}
+window.addEventListener('DOMContentLoaded',llenarMotoresPrueba);
+if(document.readyState!=='loading')llenarMotoresPrueba();
 function drawCar(svg,car,custom){
   const c=custom||state.custom[car.id]||base(),k=c.color;
   const r=(x,y,w,h,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${f||k}"/>`;

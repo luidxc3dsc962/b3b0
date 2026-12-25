@@ -7,7 +7,7 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 
 ## Qué hay dentro
 
-- Mapa infinito: el modo libre ya no tiene fin ni límite. La ciudad se genera por trozos alrededor del coche y los que quedan muy atrás se descargan solos, así puedes conducir sin tope en cualquier dirección. El centro conserva la ciudad original de 9×9 manzanas con avenidas, aceras, rascacielos, parques, un puente colgante sobre el río, un túnel y una autopista elevada de fondo.
+- Mapa infinito: el modo libre ya no tiene fin ni límite. La ciudad se genera por trozos alrededor del coche, reparte la construcción entre varios fotogramas para no dar tirones y descarga sola los trozos que quedan muy atrás, así puedes conducir sin tope en cualquier dirección. El centro conserva la ciudad original de 9×9 manzanas con avenidas, aceras, rascacielos, parques, un puente colgante sobre el río, un túnel y una autopista elevada de fondo.
 - Rivales de verdad en las carreras: los bots salen delante y al lado tuyo, dentro de la vista de la cámara, y corren algo más rápido que tú, así que se ven desde el primer segundo y hay que ganarles.
 - Cinco coches rivales rondando por el mapa infinito en modo libre, cada uno con su forma y color, que reaparecen cerca de ti si te alejas demasiado.
 - Tráfico con IA que circula por su carril y frena si tiene un coche delante, peatones en las aceras y colisiones contra edificios y coches.
@@ -15,7 +15,8 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Clima dinámico: despejado, lluvia con calzada mojada y niebla.
 - Cuatro modos de mundo abierto: mapa infinito (libre), carreras callejeras, autopista y Night Rush, con checkpoints luminosos y recompensas en dinero.
 - Carreras contra rivales: 2 o 3 coches bot salen contigo, recorren la misma ruta de checkpoints por la ciudad, frenan en las curvas y esquivan tráfico. El HUD muestra tu puesto (P1/4) y si un rival llega antes, pierdes la carrera.
-- Un motor sintetizado para cada coche, sin clips grabados: el Civic LX, el Mustang GT, el Skyline R34, el Ferrari 488, el Lamborghini, el Bugatti Chiron, el Aventador y el Mustang Cobra R suenan distinto entre sí. Cada uno tiene su arranque, su ralentí, su subida de vueltas, su cambio de marcha y su carácter (el V8 ronco del Mustang, el silbido del turbo del Skyline, el grito agudo del V12, los graves del W16). Solo suena el motor del coche que conduces y se apaga al salir de la carrera o del mundo abierto.
+- Un motor sintetizado para cada coche, sin clips grabados: el Civic LX, el Mustang GT, el Skyline R34, el Ferrari 488, el Lamborghini, el Bugatti Chiron, el Aventador y el Mustang Cobra R suenan distinto entre sí. Cada uno tiene su arranque, su ralentí, su subida de vueltas, su cambio de marcha y su carácter (el V8 ronco del Mustang, el silbido del turbo del Skyline, el grito agudo del V12, los graves del W16). Solo suena el motor del coche que conduces, se apaga al salir de la carrera o del mundo abierto y va mezclado por debajo de la música para no taparla.
+- Probar cada motor desde el garaje: el selector PROBAR MOTOR deja escuchar el motor de cualquiera de los ocho coches, con su arranque, su subida de vueltas y su vuelta al ralentí, sin tener que comprarlo ni conducirlo.
 - Garaje con visor 3D propio de los coches con modelo real, Aventador y Mustang, y seis cámaras: completa, frente, lateral, trasera, rueda y aérea, con arrastre del ratón para girar alrededor del coche.
 - Regalos cada día con racha de siete días (de 1.000 a 10.000 monedas) y tres retos nuevos cada semana con 15.000 de bonus al completarlos.
 - Cuentas guardadas en el navegador, con cambio rápido entre ellas y un código de partida para llevarte el progreso a otro dispositivo.
@@ -265,7 +266,7 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - `index.html`: menús, HUD, pantallas nuevas y estilos.
 - `race3d_hd.js`: motor del juego original mejorado en HD, expone `window.SM3D` para que el mundo abierto reutilice coches, materiales y luces.
 - `ng_world.js`: ciudad, iluminación, clima, tráfico, peatones, colisiones y minimapa.
-- `ng_infinito.js`: generación del mapa infinito por trozos, con calles y líneas de calzada, manzanas, fachadas con las ventanas a escala, agua y descarga de lo que queda atrás.
+- `ng_infinito.js`: generación del mapa infinito por trozos, con calles y líneas de calzada instanciadas, manzanas, fachadas con las ventanas a escala, agua, cola de construcción repartida entre fotogramas y descarga de lo que queda atrás.
 - `ng_game.js`: física del mundo abierto, cámara, HUD, modos, rivales de las carreras y del mapa libre, eventos, récords, ajustes y guardado.
 - `ng_motores.js`: los motores sintetizados de los siete coches (Civic LX, Mustang GT, Skyline R34, Ferrari 488, Lamborghini, Bugatti Chiron y Aventador) y el selector `window.MotorAuto`, que enciende el motor del coche que conduces, apaga el anterior y respeta el silencio de Ajustes.
 - `ng_audio_cobra.js`: el V8 sintetizado del Mustang Cobra R, que `MotorAuto` usa cuando conduces ese coche.
@@ -278,13 +279,6 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 
 ## Límites conocidos
 
-- El mapa infinito genera ciudad sin fin, pero cada trozo se construye al acercarte, así que en equipos muy lentos puede tardar un instante en aparecer el siguiente tramo. La tecla R recoloca el coche en la calle más cercana cuando quieras.
-- Los rivales de las carreras chocan con los edificios y frenan por el tráfico, pero no tienen choque físico contra tu coche: se esquivan entre ellos y contigo.
-- El sonido del Aventador usa un clip en bucle pasado por un filtro y el del Cobra R es un V8 sintetizado con osciladores y ruido; ninguno usa muestras grabadas por régimen como un motor simulado.
-- La autopista elevada es parte del paisaje; el modo Autopista es una carrera por las avenidas del perímetro, no un circuito elevado.
-- El suelo del mundo es plano: no hay rampas ni saltos.
-- El tráfico y los peatones usan rutas fijas por manzanas, no navegación completa por toda la ciudad.
-- Las cuentas y los regalos se guardan en el navegador, no en un servidor: si borras los datos del sitio se pierden. El código de partida sirve para pasar el progreso a otro navegador o dispositivo.
 - Los regalos diarios se pueden reclamar una vez cada 24 horas según el reloj del dispositivo, y los retos semanales se reinician cada semana con la fecha del dispositivo.
 
 ## Ajustes
