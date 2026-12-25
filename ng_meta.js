@@ -170,20 +170,52 @@
   }
 
   /* ------------------------- códigos ------------------------- */
+  /* Códigos públicos. Cada uno tiene su nombre nuevo, sus alias antiguos (para
+     que los que ya conocías sigan funcionando) y su propio efecto. */
   const CODIGOS = [
-    {id: 'map33', texto: '1.000.000 de monedas', premio: '1.000.000💰',
+    {clave:'map33', nombre:'MUNDO33', alias:['map33'], tipo:'dinero',
+      texto:'1.000.000 de monedas', premio:'1.000.000💰',
       aplicar: ()=>{ state.money += 1000000; }},
-    {id: 'garaje22', texto: 'Todos los coches desbloqueados', premio: '🚗 x' + (typeof CARS !== 'undefined' ? CARS.length : 7),
+    {clave:'garaje22', nombre:'GARAJE22', alias:['garaje22'], tipo:'coche',
+      texto:'Todos los coches desbloqueados', premio:'🚗 ALL',
       aplicar: ()=>{ CARS.forEach(c=>{ if(!state.owned.includes(c.id)){ state.owned.push(c.id); state.custom[c.id] = state.custom[c.id] || base(); } }); }},
-    {id: 'turbo44', texto: 'Motor al máximo en tus coches', premio: '⚙️',
+    {clave:'turbo44', nombre:'MOTOR44', alias:['turbo44'], tipo:'motor',
+      texto:'Motor nitro en todos tus coches', premio:'⚙️',
       aplicar: ()=>{ state.owned.forEach(id=>{ state.custom[id] = state.custom[id] || base(); state.custom[id].engine = 2; }); }},
-    {id: 'ruedas55', texto: 'Llantas racing en tus coches', premio: '🛞',
-      aplicar: ()=>{ state.owned.forEach(id=>{ state.custom[id] = state.custom[id] || base(); state.custom[id].wheel = 2; }); }}
+    {clave:'ruedas55', nombre:'LLANTAS55', alias:['ruedas55'], tipo:'llantas',
+      texto:'Llantas racing en todos tus coches', premio:'🛞',
+      aplicar: ()=>{ state.owned.forEach(id=>{ state.custom[id] = state.custom[id] || base(); state.custom[id].wheel = 2; }); }},
+    {clave:'aleron66', nombre:'ALERON66', alias:['aleron66'], tipo:'aleron',
+      texto:'Alerón alto en todos tus coches', premio:'🏁',
+      aplicar: ()=>{ state.owned.forEach(id=>{ state.custom[id] = state.custom[id] || base(); state.custom[id].spoiler = 2; }); }},
+    {clave:'neon77', nombre:'NEON77', alias:['neon77'], tipo:'color',
+      texto:'Pintura cian neón en todos tus coches', premio:'🎨',
+      aplicar: ()=>{ state.owned.forEach(id=>{ state.custom[id] = state.custom[id] || base(); state.custom[id].color = '#00f0ff'; }); }},
+    {clave:'regalo88', nombre:'REGALO88', alias:['regalo88'], tipo:'regalo',
+      texto:'Reabre el regalo del día y suma 5.000', premio:'🎁',
+      aplicar: ()=>{ state.money += 5000; if(state.regalos) state.regalos.ultimo = null; }},
+    {clave:'turbo99', nombre:'PACK99', alias:['turbo99'], tipo:'combo',
+      texto:'100.000 monedas y todos los coches al máximo', premio:'💎',
+      aplicar: ()=>{
+        state.money += 100000;
+        CARS.forEach(c=>{
+          if(!state.owned.includes(c.id)) state.owned.push(c.id);
+          const cu = state.custom[c.id] = state.custom[c.id] || base();
+          cu.engine = 2; cu.wheel = 2; cu.spoiler = 2;
+        });
+      }}
   ];
+
+  // Los códigos se aceptan en mayúsculas, minúsculas, con espacios o guiones
+  function normalizar(txt){
+    let t = String(txt == null ? '' : txt).trim().toLowerCase();
+    try{ t = t.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }catch(e){}
+    return t.replace(/[\s\-_·.]/g, '');
+  }
 
   function canjear(txt){
     asegurar();
-    const codigo = String(txt == null ? ($('codeInput') ? $('codeInput').value : '') : txt).trim().toLowerCase();
+    const codigo = normalizar(txt == null ? ($('codeInput') ? $('codeInput').value : '') : txt);
     if(!codigo){ toast('Escribe un código'); return false; }
 
     if(huella(codigo) === HUELLA_CREADOR){
@@ -196,11 +228,13 @@
       return true;
     }
 
-    const def = CODIGOS.find(c=>c.id === codigo);
+    const def = CODIGOS.find(c=> c.clave === codigo
+      || normalizar(c.nombre) === codigo
+      || (c.alias || []).indexOf(codigo) >= 0);
     if(!def){ toast('Código no válido'); return false; }
-    if(state.codigos[def.id]){ toast('Ese código ya lo usaste'); return false; }
+    if(state.codigos[def.clave]){ toast('Ese código ya lo usaste'); return false; }
     def.aplicar();
-    state.codigos[def.id] = true;
+    state.codigos[def.clave] = true;
     guardar();
     refrescarMenu();
     if(typeof renderGarage === 'function') renderGarage();
@@ -214,9 +248,9 @@
     const el = $('codigosBody');
     if(!el) return;
     el.innerHTML = '<div class="stat-hero">CÓDIGOS DISPONIBLES</div>' + CODIGOS.map(c=>{
-      const usado = !!state.codigos[c.id];
+      const usado = !!state.codigos[c.clave];
       return '<div class="code-row' + (usado ? ' done' : '') + '">'
-        + '<span><code>' + c.id + '</code><br><small>' + c.texto + '</small></span>'
+        + '<span><code>' + c.nombre + '</code><br><small>' + c.texto + '</small></span>'
         + '<b style="color:' + (usado ? '#0f8' : '#fc0') + '">' + (usado ? '✓ USADO' : c.premio) + '</b></div>';
     }).join('');
     const inp = $('codeInput'), btn = $('codeBtn');

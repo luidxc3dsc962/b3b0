@@ -803,14 +803,20 @@ NG.dibujarMinimapa = function(ctx, w, h, jug, objetivo){
     return [cx + (dx*cos - dz*sen)*esc, cy + (dx*sen + dz*cos)*esc];
   };
 
-  // calles
+  // calles (en el mapa infinito siguen dibujándose más allá de la ciudad original)
   ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(120,130,170,.55)';
-  for(let i=0;i<=NG.GRID;i++){
+  const infinito = !!(window.NGInfinito && window.NGInfinito.activo);
+  const iC = Math.round((jug.x + HALF) / NG.PITCH);
+  const rango = 4;
+  const desde = (centro, k)=> infinito ? centro - k : 0;
+  const hasta = (centro, k, max)=> infinito ? centro + k : max;
+  for(let i=desde(iC, rango); i<=hasta(iC, rango, NG.GRID); i++){
     let p = proy(CALLE(i), jug.z-120), q = proy(CALLE(i), jug.z+120);
     ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke();
     p = proy(jug.x-120, CALLE(i)); q = proy(jug.x+120, CALLE(i));
     ctx.beginPath(); ctx.moveTo(p[0],p[1]); ctx.lineTo(q[0],q[1]); ctx.stroke();
   }
+
   // autopista
   ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(255,150,60,.5)';
   let a = proy(-NG.HALF, NG.autopistaZ||-337), b = proy(NG.HALF, NG.autopistaZ||-337);

@@ -495,6 +495,41 @@ function lucesJugador(g,color){
   return {faros,neon};
 }
 
+/* El Mustang Cobra R lleva los faros más potentes en el mundo abierto:
+   más alcance, haz más ancho y un brillo extra en las ópticas y sus halos. */
+function farosCobra(g){
+  if(!g) return null;
+  let foco = null;
+  g.traverse(o=>{
+    if(o.isSpotLight && !foco) foco = o;
+    if(o.isMesh && o.material && o.material.emissive){
+      const e = o.material.emissive;
+      const rojo = e.r > .5 && e.r > e.g * 1.8 && e.r > e.b * 1.8;
+      if(!rojo && (o.material.emissiveIntensity || 0) > 0){
+        o.material.emissiveIntensity = Math.max(o.material.emissiveIntensity, 2.6);
+      }
+    }
+  });
+  if(foco){
+    foco.intensity = 3.8;
+    foco.distance = 72;
+    foco.angle = Math.min(Math.PI/3, foco.angle * 1.25);
+    foco.penumbra = .38;
+    foco.decay = 1.1;
+  }
+  // halos dobles en las ópticas: se ven encendidos de noche y de día
+  for(const x of [-.62, .62]){
+    const s = new T.Sprite(new T.SpriteMaterial({
+      map:HALO, color:'#fff6d8', blending:T.AdditiveBlending,
+      transparent:true, depthWrite:false, opacity:.8
+    }));
+    s.scale.set(3.1, 3.1, 1);
+    s.position.set(x, .62, -2.16);
+    g.add(s);
+  }
+  return foco;
+}
+
 window.render3D = function(r){
   if(r !== carrera){
     carrera = r;
@@ -566,7 +601,7 @@ window.render3D = function(r){
 // API pública para los módulos de mundo abierto (no altera el modo carrera)
 window.SM3D = {
   T, CFG, ENV, NEON, HALO, ES_MOVIL,
-  carro, mat, pinturaHD, vidrioHD, negroHD,
+  carro, mat, pinturaHD, vidrioHD, negroHD, farosCobra,
   caja, sombras, lucesJugador, sincronizar,
   renderer: ren, escena: esc, camara: cam, render: (c)=>ren.render(esc,c),
   // llamado cuando model.js termina de cargar en segundo plano

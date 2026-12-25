@@ -183,7 +183,7 @@ h2{color:#0ff;margin:15px 0}
 <div class="screen" id="worldMenu"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🌆 MUNDO ABIERTO</h2>
 <div class="subtitle">CIUDAD NEXT GEN</div>
 <div class="menu-grid">
-<div class="menu-card wide" onclick="entrarMundo('libre')" style="border-color:#00ff88"><div class="icon">🚙</div><h3>MODO LIBRE</h3><p>Explora la ciudad sin límites</p></div>
+<div class="menu-card wide" onclick="entrarMundo('libre')" style="border-color:#00ff88"><div class="icon">🌐</div><h3>MAPA INFINITO</h3><p>Modo libre sin fin ni límites</p></div>
 <div class="menu-card" onclick="entrarMundo('calle')"><div class="icon">🏙️</div><h3>CALLEJERA</h3><p>Ruta por el centro</p></div>
 <div class="menu-card" onclick="entrarMundo('autopista')"><div class="icon">🛣️</div><h3>AUTOPISTA</h3><p>Circuito perimetral</p></div>
 <div class="menu-card" onclick="entrarMundo('night')"><div class="icon">🌙</div><h3>NIGHT RUSH</h3><p>Noche y lluvia</p></div>
@@ -229,7 +229,7 @@ h2{color:#0ff;margin:15px 0}
 <script>
 const CARS=[['starter','CIVIC LX',0,60,40,60,'sedan'],['muscle','MUSTANG GT',2000,80,70,50,'muscle'],['jdm','SKYLINE R34',4500,85,75,80,'jdm'],['super','FERRARI 488',9000,95,90,85,'super'],['hyper','LAMBORGHINI',18000,100,95,90,'hyper'],['legend','BUGATTI CHIRON',40000,100,100,95,'legend']].map(([id,name,price,baseSpeed,baseAccel,baseCtrl,shape])=>({id,name,price,baseSpeed,baseAccel,baseCtrl,shape}));
 const COLORS=['#ff0080','#00ffff','#ffcc00','#00ff88','#ff4400','#9900ff','#ffffff','#333333'];
-const CHALLENGES=[['c1','Gana tu primera carrera',1,'wins',500],['c2','Recorre 1000m en total',1000,'totalDist',800],['c3','Gana 5 carreras',5,'wins',2000],['c4','Alcanza 200 km/h',200,'maxSpeed',1500],['c5','Compra 3 coches',3,'owned',3000],['c6','Gana 10 carreras',10,'wins',5000],['c7','Recorre 5000m en total',5000,'totalDist',4000],['c8','Desbloquea todos los coches',6,'owned',10000],['c9','Pon el AVENTADOR a 300 km/h en la ciudad',300,'aventadorVel',8000]].map(([id,text,target,stat,reward])=>({id,text,target,stat,reward}));
+const CHALLENGES=[['c1','Gana tu primera carrera',1,'wins',500],['c2','Recorre 1000m en total',1000,'totalDist',800],['c3','Gana 5 carreras',5,'wins',2000],['c4','Alcanza 200 km/h',200,'maxSpeed',1500],['c5','Compra 3 coches',3,'owned',3000],['c6','Gana 10 carreras',10,'wins',5000],['c7','Recorre 5000m en total',5000,'totalDist',4000],['c8','Desbloquea todos los coches',6,'owned',10000],['c9','Pon el AVENTADOR a 300 km/h en la ciudad',300,'aventadorVel',8000],['c10','Pon el MUSTANG COBRA R a 290 km/h en la ciudad',290,'cobraVel',9000]].map(([id,text,target,stat,reward])=>({id,text,target,stat,reward}));
 const base=()=>({color:'#ff0080',wheel:0,spoiler:1,engine:0});
 const $=id=>document.getElementById(id);
 let state=null;
@@ -239,7 +239,7 @@ function save(){try{localStorage.setItem('sm_save',JSON.stringify(state))}catch(
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 function go(id){
   // el motor solo suena dentro de la carrera o del mundo abierto
-  if(id!=='race' && window.MotorAventador) MotorAventador.detener();
+  if(id!=='race'){ if(window.MotorAuto) MotorAuto.detener(); else if(window.MotorAventador) MotorAventador.detener(); }
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
   if(id==='menu')updateMenu();
   if(id==='garage')renderGarage();
@@ -315,10 +315,11 @@ function raceLoop(){
   const W=500,H=600;
   race.speed=Math.min(race.maxSpd,race.speed+race.accel*.3);
   race.dist+=race.speed*.05;race.roadOffset=(race.roadOffset+race.speed*.5)%40;
-  if(window.MotorAventador){
-    if(race.car && race.car.id==='aventador' && state.ajustes.sonido!==false){
-      MotorAventador.iniciar();MotorAventador.actualizar(race.speed,race.keys.w||race.keys.arrowup);
-    } else if(MotorAventador.activo){ MotorAventador.detener(); }
+  if(window.MotorAuto){
+    const idc = race.car && race.car.id;
+    if((idc==='aventador'||idc==='cobra') && state.ajustes.sonido!==false){
+      MotorAuto.iniciar(idc);MotorAuto.actualizar(idc,race.speed,race.keys.w||race.keys.arrowup);
+    } else if(MotorAuto.activo()){ MotorAuto.detener(); }
   }
   const move=5*race.ctrl+2;
   if(race.keys.arrowleft||race.keys.a)race.playerX-=move;
@@ -340,7 +341,7 @@ function raceLoop(){
 }
 function endRace(won){
   race.over=true;
-  if(window.MotorAventador)MotorAventador.detener();
+  if(window.MotorAuto)MotorAuto.detener();else if(window.MotorAventador)MotorAventador.detener();
   const total=race.money+(won?race.settings.reward:0),d=Math.floor(race.dist);
   state.money+=total;state.totalDist+=d;state.maxSpeed=Math.max(state.maxSpeed,Math.floor(race.speed));
   if(won)state.wins++;
@@ -367,7 +368,9 @@ updateMenu();
 </script>
 <script src="race3d_hd.js"></script>
 <script src="ng_world.js"></script>
+<script src="ng_infinito.js"></script>
 <script src="ng_audio.js"></script>
+<script src="ng_audio_cobra.js"></script>
 <script src="ng_game.js"></script>
 <script src="ng_garage3d.js"></script>
 <script src="ng_meta.js"></script>

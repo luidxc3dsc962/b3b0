@@ -65,6 +65,8 @@ function crearCoche(){
   NG.agregar(P.coche);
   // faros y neón del coche del jugador (mismo sistema que la carrera HD)
   if(S.lucesJugador) S.lucesJugador(P.coche, s.cu.color);
+  // el Mustang Cobra R lleva los faros más abiertos y brillantes en la calle
+  if(S.farosCobra && s.car && s.car.id === 'cobra') S.farosCobra(P.coche);
 
   // humo de daños
   P.vapores.forEach(v=>NG.quitar(v));
@@ -164,6 +166,11 @@ function fisica(dt){
   // récord propio del Aventador en la ciudad
   if(P.stats.car && P.stats.car.id === 'aventador' && kmh > (state.aventadorVel || 0)){
     state.aventadorVel = Math.round(kmh);
+    aventadorPendiente = true;
+  }
+  // récord propio del Mustang Cobra R en la ciudad
+  if(P.stats.car && P.stats.car.id === 'cobra' && kmh > (state.cobraVel || 0)){
+    state.cobraVel = Math.round(kmh);
     aventadorPendiente = true;
   }
 
@@ -366,9 +373,18 @@ function iniciarModo(tipo){
   if(tipo === 'libre'){
     if(MODO.anillo) NG.quitar(MODO.anillo), MODO.anillo = null;
     MODO.objetivo = null;
-    fijarMision('Explora la ciudad. Sin límites.');
+    // mapa infinito: la ciudad crece alrededor del jugador, sin muros
+    if(window.NGInfinito){
+      NGInfinito.activar();
+      NGInfinito.actualizar(0, P.x, P.z);
+    }
+    crearLibres(5);
+    fijarMision('MAPA INFINITO · sin fin ni límites');
     return;
   }
+  // los modos con recorrido usan la ciudad original, acotada
+  if(window.NGInfinito) NGInfinito.desactivar();
+  limpiarLibres();
   const n = tipo === 'night' ? 7 : tipo === 'autopista' ? 5 : 6;
   MODO.total = n;
   MODO.ruta = crearRuta(n);
@@ -437,22 +453,116 @@ function limpiarBots(){
   BOTS.length = 0;
 }
 
+/* --------------------- COCHES QUE RONDAN EL MAPA INFINITO --------------------- */
+// En el modo libre no hay carrera, pero la ciudad se siente viva: estos coches
+// circulan por las calles alrededor del jugador y se renuevan cuando quedan lejos.
+const BOTS_LIBRE = [];
+const LIBRE_DATOS = [
+  {shape:'muscle', color:'#ff7a1a'},
+  {shape:'jdm',    color:'#25e0ff'},
+  {shape:'super',  color:'#ff2fa0'},
+  {shape:'hyper',  color:'#8cff3f'},
+  {shape:'sedan',  color:'#b0b6c0'}
+];
+
+function puntoCalleCercano(x, z, d){
+  const r = (d || 80) * (.55 + Math.random() * .85);
+  const ang = Math.random() * 6.2832;
+  const px = x + Math.cos(ang) * r, pz = z + Math.sin(ang) * r;
+  const i = Math.round((px + NG.HALF) / NG.PITCH), j = Math.round((pz + NG.HALF) / NG.PITCH);
+  const di = Math.abs(px - NG.calle(i)), dj = Math.abs(pz - NG.calle(j));
+  return di < dj ? {x: NG.calle(i), z: pz} : {x: px, z: NG.calle(j)};
+}
+
+function limpiarLibres(){
+  for(const b of BOTS_LIBRE){ if(b.g) NG.quitar(b.g); }
+  BOTS_LIBRE.length = 0;
+}
+
+function crearLibres(n){
+  limpiarLibres();
+  for(let k = 0; k < n; k++){
+    const d = LIBRE_DATOS[k % LIBRE_DATOS.length];
+    const g = S.carro(d.shape, d.color, 1, 1);
+    g.scale.setScalar(.9);
+    NG.agregar(g);
+    const p = puntoCalleCercano(P.x, P.z, 50 + k * 26);
+    const b = {
+      g: g, x: p.x, z: p.z, yaw: Math.random() * 6.2832, vel: 6,
+      velMax: 17 + Math.random() * 8,
+      objetivo: puntoCalleCercano(p.x, p.z, 110 + Math.random() * 80),
+      nombre: 'BOT ' + (k + 1)
+    };
+    g.position.set(b.x, 0, b.z);
+    g.rotation.set(0, b.yaw + Math.PI, 0);
+    BOTS_LIBRE.push(b);
+  }
+}
+
+function actualizarLibres(dt){
+  if(!BOTS_LIBRE.length) return;
+  for(const b of BOTS_LIBRE){
+    // si se queda muy lejos, reaparece cerca para que siempre haya vida en la calle
+    if(Math.hypot(b.x - P.x, b.z - P.z) > 300){
+      const p = puntoCalleCercano(P.x, P.z, 120 + Math.random() * 90);
+      b.x = p.x; b.z = p.z; b.objetivo = puntoCalleCercano(b.x, b.z, 120);
+      if(b.g) b.g.position.set(b.x, 0, b.z);
+      continue;
+    }
+    let obj = b.objetivo;
+    if(!obj || Math.hypot(obj.x - b.x, obj.z - b.z) < 14){
+      obj = b.objetivo = puntoCalleCercano(b.x, b.z, 120 + Math.random() * 120);
+    }
+    const paso = waypointBot(b, obj);
+    const dx = paso.x - b.x, dz = paso.z - b.z;
+    let deseo = Math.atan2(dx, dz);
+    // no se meten encima del jugador
+    const ox = b.x - P.x, oz = b.z - P.z, dd = Math.hypot(ox, oz);
+    if(dd > .001 && dd < 6){
+      const angSep = Math.atan2(ox, oz);
+      deseo += normalizarAng(angSep - deseo) * .5;
+    }
+    const dyaw = normalizarAng(deseo - b.yaw);
+    const giroMax = 2.1 * dt;
+    b.yaw += Math.max(-giroMax, Math.min(giroMax, dyaw));
+    const factor = 1 - Math.min(.7, Math.abs(dyaw) / 1.6);
+    const objetivoVel = b.velMax * factor;
+    b.vel = Math.max(0, Math.min(b.velMax, b.vel + (b.vel < objetivoVel ? 8 : -14) * dt));
+    const fx = Math.sin(b.yaw), fz = Math.cos(b.yaw);
+    let nx = b.x + fx * b.vel * dt, nz = b.z + fz * b.vel * dt;
+    const empuje = NG.colision(nx, nz, 1.4);
+    if(empuje){ nx += empuje.x; nz += empuje.z; b.vel *= .5; }
+    if(NG.choqueTrafico && NG.choqueTrafico(nx, nz)) b.vel *= .6;
+    if(NG.fuera(nx, nz)){ b.vel *= .3; } else { b.x = nx; b.z = nz; }
+    if(b.g){
+      b.g.position.set(b.x, 0, b.z);
+      b.g.rotation.set(0, b.yaw + Math.PI, 0);
+      b.g.rotation.z += -Math.max(-1, Math.min(1, dyaw)) * .05 * Math.min(1, b.vel / 20);
+    }
+  }
+}
+
 function crearBots(n){
   limpiarBots();
   if(!MODO.activo) return;
   const velP = (P.stats && P.stats.velMax) || 30;
+  // salen delante y al lado, dentro de la vista de la cámara, para que se vean
+  const fx = Math.sin(P.yaw), fz = Math.cos(P.yaw);
+  const rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
   for(let k = 0; k < n && k < BOT_DATOS.length; k++){
     const d = BOT_DATOS[k];
     const g = S.carro(d.shape, d.color, 1, 1);
     g.scale.setScalar(.9);
-    const bx = P.x + (k % 2 ? 3.4 : -3.4);
-    const bz = P.z - 8 - k * 7;
+    const adelante = 7 + Math.floor(k / 2) * 7;
+    const lado = (k % 2 ? 3.6 : -3.6);
+    const bx = P.x + fx * adelante + rx * lado;
+    const bz = P.z + fz * adelante + rz * lado;
     g.position.set(bx, 0, bz);
-    g.rotation.set(0, Math.PI, 0);
+    g.rotation.set(0, P.yaw + Math.PI, 0);
     NG.agregar(g);
     BOTS.push({
-      g: g, x: bx, z: bz, yaw: 0, vel: 0, idx: 0,
-      velMax: velP * (.72 + k * .05),
+      g: g, x: bx, z: bz, yaw: P.yaw, vel: 8, idx: 0,
+      velMax: velP * (.86 + k * .035),
       nombre: 'RIVAL ' + (k + 1)
     });
   }
@@ -608,6 +718,7 @@ function renderRecords(){
     ['⚡ Velocidad máxima', Math.round(state.maxSpeed)+' km/h'],
     ['🏙️ Récord en la ciudad', Math.round(c.velMax)+' km/h'],
     ['🏎️ Aventador · récord en la ciudad', Math.round(state.aventadorVel||0)+' km/h'],
+    ['🐍 Mustang Cobra R · récord en la ciudad', Math.round(state.cobraVel||0)+' km/h'],
     ['🏎️ Callejeras', c.calle||0],
     ['🛣️ Autopista', c.autopista||0],
     ['🌙 Night Rush', c.night||0]
@@ -682,6 +793,7 @@ function frame(t){
   if(MODO.activo){ MODO.t += dt; }
   NG.actualizar(dt, P);
   actualizarBots(dt);
+  actualizarLibres(dt);
 
   // postura del coche
   if(P.coche){
@@ -717,14 +829,14 @@ function frame(t){
     }
   }
 
-  // sonido del motor del Aventador
-  if(window.MotorAventador){
-    const esAventador = P.stats && P.stats.car && P.stats.car.id === 'aventador';
-    if(esAventador && state.ajustes.sonido !== false){
-      MotorAventador.iniciar();
-      MotorAventador.actualizar(Math.abs(P.vel) * 3.6, P.control.arriba);
-    } else if(MotorAventador.activo){
-      MotorAventador.detener();
+  // sonido del motor: el Aventador con su clip y el Cobra con su V8 sintetizado
+  if(window.MotorAuto){
+    const idMotor = P.stats && P.stats.car && P.stats.car.id;
+    if((idMotor === 'aventador' || idMotor === 'cobra') && state.ajustes.sonido !== false){
+      MotorAuto.iniciar(idMotor);
+      MotorAuto.actualizar(idMotor, Math.abs(P.vel) * 3.6, P.control.arriba);
+    } else if(MotorAuto.activo()){
+      MotorAuto.detener();
     }
   }
 
@@ -830,6 +942,7 @@ function salirMundo(){
   for(const k in teclas) teclas[k] = false;
   document.querySelectorAll('#touch .pad-btn').forEach(b=>b.classList.remove('on'));
   limpiarBots();
+  limpiarLibres();
   if(P.coche) NG.quitar(P.coche), P.coche = null;
   if(window.MotorAventador) MotorAventador.detener();
   save();
@@ -866,7 +979,8 @@ function initAjustes(){
     son.value = (state.ajustes.sonido === false) ? '0' : '1';
     son.onchange = ()=>{
       state.ajustes.sonido = son.value === '1';
-      if(window.MotorAventador) MotorAventador.silenciar(!state.ajustes.sonido);
+      if(window.MotorAuto) MotorAuto.silenciar(!state.ajustes.sonido);
+      else if(window.MotorAventador) MotorAventador.silenciar(!state.ajustes.sonido);
       save(); toast('Sonido del motor: '+(state.ajustes.sonido ? 'activado' : 'silenciado'));
     };
   }
@@ -902,7 +1016,7 @@ document.addEventListener('visibilitychange', ()=>{
   if(document.hidden && activo) save();
 });
 
-window.NGMotor = {P, MODO, entrarMundo, salirMundo, camara:()=>cam, teclas, BOTS, reubicar, recuperarMundo, posicionCarrera, iniciarModo};
+window.NGMotor = {P, MODO, entrarMundo, salirMundo, camara:()=>cam, teclas, BOTS, BOTS_LIBRE, reubicar, recuperarMundo, posicionCarrera, iniciarModo};
 
 initBotones();
 initAjustes();

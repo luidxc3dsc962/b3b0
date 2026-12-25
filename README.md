@@ -7,21 +7,26 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 
 ## Qué hay dentro
 
-- Ciudad de mundo abierto de 9×9 manzanas con avenidas, aceras, rascacielos, parques, un puente colgante sobre el río, un túnel y una autopista elevada de fondo.
+- Mapa infinito: el modo libre ya no tiene fin ni límite. La ciudad se genera por trozos alrededor del coche y los que quedan muy atrás se descargan solos, así puedes conducir sin tope en cualquier dirección. El centro conserva la ciudad original de 9×9 manzanas con avenidas, aceras, rascacielos, parques, un puente colgante sobre el río, un túnel y una autopista elevada de fondo.
+- Rivales de verdad en las carreras: los bots salen delante y al lado tuyo, dentro de la vista de la cámara, y corren algo más rápido que tú, así que se ven desde el primer segundo y hay que ganarles.
+- Cinco coches rivales rondando por el mapa infinito en modo libre, cada uno con su forma y color, que reaparecen cerca de ti si te alejas demasiado.
 - Tráfico con IA que circula por su carril y frena si tiene un coche delante, peatones en las aceras y colisiones contra edificios y coches.
 - Ciclo de día y noche completo, con amanecer, atardecer, noche estrellada y farolas que se encienden solas.
 - Clima dinámico: despejado, lluvia con calzada mojada y niebla.
-- Cuatro modos de mundo abierto: libre, carreras callejeras, autopista y Night Rush, con checkpoints luminosos y recompensas en dinero.
+- Cuatro modos de mundo abierto: mapa infinito (libre), carreras callejeras, autopista y Night Rush, con checkpoints luminosos y recompensas en dinero.
 - Carreras contra rivales: 2 o 3 coches bot salen contigo, recorren la misma ruta de checkpoints por la ciudad, frenan en las curvas y esquivan tráfico. El HUD muestra tu puesto (P1/4) y si un rival llega antes, pierdes la carrera.
+- Sonido de arranque propio para el Mustang SVT Cobra R: un V8 sintetizado con Web Audio, con golpes de arranque, subida de vueltas y cambio de tono por marchas, distinto al del Aventador. Solo suena el motor del coche que conduces.
 - Motor sonando de verdad en el Lamborghini Aventador: el clip `sonidos/aventador.mp3` pasa por un filtro y una ganancia de Web Audio. Arranca al encender el coche, se queda en ralentí bajito, sube de tono marcha a marcha al acelerar y se apaga en cuanto sales de la carrera o del mundo abierto.
 - Garaje con visor 3D propio de los coches con modelo real, Aventador y Mustang, y seis cámaras: completa, frente, lateral, trasera, rueda y aérea, con arrastre del ratón para girar alrededor del coche.
 - Regalos cada día con racha de siete días (de 1.000 a 10.000 monedas) y tres retos nuevos cada semana con 15.000 de bonus al completarlos.
 - Cuentas guardadas en el navegador, con cambio rápido entre ellas y un código de partida para llevarte el progreso a otro dispositivo.
-- Códigos canjeables: `map33` da 1.000.000 de monedas, `garaje22` desbloquea todos los coches, `turbo44` sube el motor al máximo y `ruedas55` las llantas al máximo.
+- Ocho códigos canjeables, con nombres nuevos: `MUNDO33` da 1.000.000 de monedas, `GARAJE22` desbloquea todos los coches, `MOTOR44` sube el motor al máximo, `LLANTAS55` las llantas, `ALERON66` el alerón, `NEON77` pinta los coches de cian neón, `REGALO88` reabre el regalo del día con 5.000 extra y `PACK99` da 100.000 monedas con todos los coches al máximo. Se aceptan en mayúsculas, minúsculas, con espacios o guiones, y los nombres antiguos siguen funcionando.
+- Faros del Mustang SVT Cobra R más potentes en el mundo abierto: alumbran más lejos, abren más el haz, tienen penumbra suave y dos halos de luz blanca cálida, para que se note la diferencia de noche.
 - Récord propio del Aventador en la ciudad, visible en Récords, y un desafío dedicado a ponerlo a 300 km/h por las calles.
+- Récord y desafío exclusivos del Mustang SVT Cobra R: ponerlo a 290 km/h por la ciudad, con 9.000 de recompensa.
 - Eventos con progreso, récords y estadísticas, ajustes de calidad, sensibilidad y cámara.
 - HUD con velocímetro animado de aguja, minimapa que gira con el coche, reloj, clima y barra de integridad del vehículo.
-- Todo lo anterior del juego sigue en pie: garaje con 8 coches, 8 colores, llantas, alerones y motores, carreras con dificultad, 9 desafíos y colección.
+- Todo lo anterior del juego sigue en pie: garaje con 8 coches, 8 colores, llantas, alerones y motores, carreras con dificultad, 10 desafíos y colección.
 - El Lamborghini Aventador Roadster entra como séptimo coche, con su carrocería real de 32 piezas y casi 500.000 vértices, faros, cristales, llantas y alerón propios.
 - El Ford Mustang SVT Cobra R del 2000 entra como octavo coche, con su modelo 3D real de 27 piezas y más de 180.000 vértices, alerón trasero, faros y pilotos propios.
 
@@ -79,20 +84,32 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 
 ![Ford Mustang SVT Cobra R circulando por la ciudad en el mundo abierto](capturas/13-mustang-mundo.png)
 
+### Rivales visibles al arrancar la carrera
+
+![Carrera contra tres rivales que salen delante del Mustang Cobra R](capturas/14-bots-carrera.png)
+
+### Mapa infinito con el Mustang Cobra R
+
+![Mustang Cobra R con los faros encendidos en una zona generada del mapa infinito](capturas/15-mapa-infinito.png)
+
 ## Códigos, regalos y cuentas
 
 ### Códigos
 
 Se canjean en el menú, en la pantalla de códigos. Cada uno funciona una sola vez por cuenta.
 
-| Código | Qué da |
-| --- | --- |
-| `map33` | 1.000.000 de monedas |
-| `garaje22` | Desbloquea todos los coches del garaje |
-| `turbo44` | Motor al máximo en todos tus coches |
-| `ruedas55` | Llantas al máximo en todos tus coches |
+| Código | Qué da | Nombre antiguo |
+| --- | --- | --- |
+| `MUNDO33` | 1.000.000 de monedas | `map33` |
+| `GARAJE22` | Desbloquea todos los coches del garaje | `garaje22` |
+| `MOTOR44` | Motor al máximo en todos tus coches | `turbo44` |
+| `LLANTAS55` | Llantas al máximo en todos tus coches | `ruedas55` |
+| `ALERON66` | Alerón alto en todos tus coches | — |
+| `NEON77` | Pintura cian neón en todos tus coches | — |
+| `REGALO88` | Reabre el regalo del día y suma 5.000 monedas | — |
+| `PACK99` | 100.000 monedas y todos los coches al máximo | — |
 
-Si un código no existe o ya lo usaste, el juego lo dice y no cambia nada.
+Los códigos no distinguen mayúsculas de minúsculas y se pueden escribir con espacios o guiones: `mundo 33` vale igual que `MUNDO33`. Los nombres antiguos siguen funcionando como alias del mismo código, así que si ya canjeaste uno no se puede repetir con el otro nombre. Si un código no existe o ya lo usaste, el juego lo dice y no cambia nada.
 
 ### Regalos
 
@@ -115,7 +132,7 @@ Al elegir el Aventador o el Mustang Cobra R, el garaje muestra un visor 3D propi
 
 ## Cómo jugar en local
 
-1. Descarga `index.html`, `race3d_hd.js`, `ng_world.js`, `ng_game.js`, `model.js` y `model_cobra.js` en la misma carpeta.
+1. Descarga `index.html`, `race3d_hd.js`, `ng_world.js`, `ng_infinito.js`, `ng_audio.js`, `ng_audio_cobra.js`, `ng_game.js`, `ng_garage3d.js`, `ng_meta.js`, `model.js` y `model_cobra.js` en la misma carpeta, y la carpeta `sonidos` con `aventador.mp3`.
 2. Abre `index.html` en Chrome, Edge o Firefox. Necesita internet: three.js se carga desde un CDN.
 3. Si el navegador bloquea la carga local, abre una terminal en esa carpeta y ejecuta:
 
@@ -196,8 +213,10 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - `index.html`: menús, HUD, pantallas nuevas y estilos.
 - `race3d_hd.js`: motor del juego original mejorado en HD, expone `window.SM3D` para que el mundo abierto reutilice coches, materiales y luces.
 - `ng_world.js`: ciudad, iluminación, clima, tráfico, peatones, colisiones y minimapa.
-- `ng_game.js`: física del mundo abierto, cámara, HUD, modos, rivales de las carreras, eventos, récords, ajustes y guardado.
+- `ng_infinito.js`: generación del mapa infinito por trozos, con calles, manzanas, agua y descarga de lo que queda atrás.
+- `ng_game.js`: física del mundo abierto, cámara, HUD, modos, rivales de las carreras y del mapa libre, eventos, récords, ajustes y guardado.
 - `ng_audio.js`: sonido del motor del Aventador, con arranque, ralentí, cambio de tono por marchas, filtro que abre al acelerar, apagado al salir y silencio desde Ajustes.
+- `ng_audio_cobra.js`: motor sintetizado del Mustang Cobra R y el selector `window.MotorAuto`, que enciende el motor del coche que conduces y apaga el otro.
 - `ng_meta.js`: códigos canjeables, regalos diarios con racha, retos semanales y cuentas con código de partida.
 - `ng_garage3d.js`: visor 3D del garaje, con sus cámaras, luces de estudio y arrastre para girar el coche.
 - `sonidos/aventador.mp3`: el clip de motor que usa el Aventador.
@@ -206,9 +225,9 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 
 ## Límites conocidos
 
-- El mundo abierto es una ciudad grande pero acotada: si el coche acaba fuera de los límites, el juego lo devuelve solo al cruce más cercano, y la tecla R lo recoloca cuando quieras.
+- El mapa infinito genera ciudad sin fin, pero cada trozo se construye al acercarte, así que en equipos muy lentos puede tardar un instante en aparecer el siguiente tramo. La tecla R recoloca el coche en la calle más cercana cuando quieras.
 - Los rivales de las carreras chocan con los edificios y frenan por el tráfico, pero no tienen choque físico contra tu coche: se esquivan entre ellos y contigo.
-- El sonido del motor usa un único clip en bucle pasado por un filtro, con el tono atado a unas marchas calculadas por velocidad; no son muestras grabadas por régimen como en un motor simulado.
+- El sonido del Aventador usa un clip en bucle pasado por un filtro y el del Cobra R es un V8 sintetizado con osciladores y ruido; ninguno usa muestras grabadas por régimen como un motor simulado.
 - La autopista elevada es parte del paisaje; el modo Autopista es una carrera por las avenidas del perímetro, no un circuito elevado.
 - El suelo del mundo es plano: no hay rampas ni saltos.
 - El tráfico y los peatones usan rutas fijas por manzanas, no navegación completa por toda la ciudad.
