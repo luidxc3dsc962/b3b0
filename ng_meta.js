@@ -343,10 +343,12 @@
     guardarCuentas();
     location.reload();
   }
-  function crearCuenta(nombre){
-    const n = String(nombre || '').trim().toUpperCase().slice(0, 14);
-    if(!n){ toast('Escribe un nombre para la cuenta'); return false; }
-    if(cuentas.lista[n]){ toast('Esa cuenta ya existe'); return false; }
+  function crearCuenta(correo){
+    // las cuentas se registran con un correo de Gmail
+    const n = String(correo || '').trim().toLowerCase();
+    if(!n){ toast('Escribe tu correo de Gmail'); return false; }
+    if(!/^[^\s@]+@gmail\.com$/.test(n)){ toast('Usa un correo de Gmail (@gmail.com)'); return false; }
+    if(cuentas.lista[n]){ toast('Ese correo ya tiene cuenta'); return false; }
     espejar();
     cuentas.lista[n] = estadoNuevo();
     cuentas.activo = n;
@@ -417,8 +419,10 @@
                   + '<button class="mini-btn alt" data-borrar="' + n + '">BORRAR</button></span>')
             + '</div>';
         }).join('')
-      + '<div class="code-input"><input id="cuentaNombre" placeholder="NOMBRE DE LA NUEVA CUENTA" maxlength="14" autocomplete="off">'
+      + '<div class="stat-hero" style="margin-top:16px">CREAR CUENTA CON GMAIL</div>'
+      + '<div class="code-input"><input id="cuentaNombre" type="email" placeholder="tucorreo@gmail.com" maxlength="60" autocomplete="email" inputmode="email">'
       + '<button class="mini-btn" id="btnCrearCuenta">CREAR</button></div>'
+      + '<div class="account-row"><span><small>Solo se aceptan correos de Gmail (@gmail.com).</small></span></div>'
       + '<div class="stat-hero" style="margin-top:16px">GUARDAR EN OTRO DISPOSITIVO</div>'
       + '<div class="code-input"><input id="codigoPartida" placeholder="PEGA AQUÍ TU CÓDIGO DE PARTIDA"><button class="mini-btn alt" id="btnImportar">IMPORTAR</button></div>'
       + '<div style="text-align:center"><button class="mini-btn alt" id="btnExportar">COPIAR MI CÓDIGO DE PARTIDA</button></div>'

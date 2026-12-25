@@ -115,7 +115,8 @@
       historia:'Un joven del Bronx con un pasado duro. Ahora busca respeto en la calle.',
       objetivo:'Dominar el barrio.',
       misiones:[
-        {text:'Gana 4 carreras y demuestra quién manda en el barrio', stat:'wins', target:4, reward:1200}
+        {text:'Gana 4 carreras y demuestra quién manda en el barrio', stat:'wins', target:4, reward:1200},
+        {text:'Gana 12 carreras', stat:'wins', target:12, reward:3000}
       ]
     },
     {
@@ -123,7 +124,8 @@
       historia:'Una chica sin miedo que impone respeto con su actitud.',
       objetivo:'Ser la más temida.',
       misiones:[
-        {text:'Llega a 230 km/h sin soltar el acelerador', stat:'maxSpeed', target:230, reward:1200}
+        {text:'Llega a 230 km/h sin soltar el acelerador', stat:'maxSpeed', target:230, reward:1200},
+        {text:'Alcanza 250 km/h', stat:'maxSpeed', target:250, reward:3000}
       ]
     },
     {
@@ -131,7 +133,8 @@
       historia:'Un callejero de Brooklyn que nunca se rinde y siempre busca avanzar.',
       objetivo:'Tener el control.',
       misiones:[
-        {text:'Recorre 5.000 m por la ciudad', stat:'totalDist', target:5000, reward:1300}
+        {text:'Recorre 5.000 m por la ciudad', stat:'totalDist', target:5000, reward:1300},
+        {text:'Recorre 15.000 m en total', stat:'totalDist', target:15000, reward:3200}
       ]
     },
     {
@@ -139,7 +142,8 @@
       historia:'Una reina del Bronx que brilla por su belleza y su inteligencia.',
       objetivo:'Conquistar la ciudad.',
       misiones:[
-        {text:'Ten 3 coches en tu garaje', stat:'owned', target:3, reward:1400}
+        {text:'Ten 3 coches en tu garaje', stat:'owned', target:3, reward:1400},
+        {text:'Ten 5 coches en el garaje', stat:'owned', target:5, reward:3200}
       ]
     },
     {
@@ -147,7 +151,8 @@
       historia:'Un chico con grandes sueños que quiere salir de la pobreza.',
       objetivo:'Lograr el éxito.',
       misiones:[
-        {text:'Gana 7 carreras desde abajo', stat:'wins', target:7, reward:1600}
+        {text:'Gana 7 carreras desde abajo', stat:'wins', target:7, reward:1600},
+        {text:'Gana 15 carreras', stat:'wins', target:15, reward:3400}
       ]
     },
     {
@@ -155,7 +160,8 @@
       historia:'Nadie sabe su pasado, solo que corre por respeto y libertad.',
       objetivo:'Ser leyenda.',
       misiones:[
-        {text:'Llega a 270 km/h para que nadie te vea venir', stat:'maxSpeed', target:270, reward:1800}
+        {text:'Llega a 270 km/h para que nadie te vea venir', stat:'maxSpeed', target:270, reward:1800},
+        {text:'Alcanza 300 km/h', stat:'maxSpeed', target:300, reward:3400}
       ]
     },
     {
@@ -163,7 +169,8 @@
       historia:'Una chica inteligente que usa su encanto para llegar lejos.',
       objetivo:'Construir su futuro.',
       misiones:[
-        {text:'Recorre 7.500 m en total', stat:'totalDist', target:7500, reward:1900}
+        {text:'Recorre 7.500 m en total', stat:'totalDist', target:7500, reward:1900},
+        {text:'Recorre 20.000 m en total', stat:'totalDist', target:20000, reward:3600}
       ]
     },
     {
@@ -171,7 +178,8 @@
       historia:'Un joven con talento, que quiere ser el mejor en las calles.',
       objetivo:'Ganar todo.',
       misiones:[
-        {text:'Gana 10 carreras y confirma el fenómeno', stat:'wins', target:10, reward:2200}
+        {text:'Gana 10 carreras y confirma el fenómeno', stat:'wins', target:10, reward:2200},
+        {text:'Gana 20 carreras', stat:'wins', target:20, reward:3600}
       ]
     },
     {
@@ -179,7 +187,8 @@
       historia:'Un hombre frío y calculador, siempre un paso adelante.',
       objetivo:'Controlar el juego.',
       misiones:[
-        {text:'Pon el AVENTADOR a 300 km/h en la ciudad', stat:'aventadorVel', target:300, reward:2400}
+        {text:'Pon el AVENTADOR a 300 km/h en la ciudad', stat:'aventadorVel', target:300, reward:2400},
+        {text:'Ten 7 coches en el garaje', stat:'owned', target:7, reward:3800}
       ]
     },
     {
@@ -187,7 +196,8 @@
       historia:'Un piloto nato que nació para correr y ganar.',
       objetivo:'Ser el más rápido.',
       misiones:[
-        {text:'Pon el MUSTANG COBRA R a 290 km/h en la ciudad', stat:'cobraVel', target:290, reward:2500}
+        {text:'Pon el MUSTANG COBRA R a 290 km/h en la ciudad', stat:'cobraVel', target:290, reward:2500},
+        {text:'Recorre 25.000 m en total', stat:'totalDist', target:25000, reward:4000}
       ]
     }
   ];
@@ -224,6 +234,12 @@
   .hist-grupo-titulo b{color:#e7eeff;letter-spacing:0}
   .hist-grupo-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;max-width:1040px;margin:10px auto 0;color:#8fd4ff;letter-spacing:2px;font-size:.92em;border-bottom:1px solid #1b2b52;padding-bottom:5px}
   .hist-grupo-head span{color:#5f7398;letter-spacing:0;font-size:.85em}
+  .hist-grupo-head em{margin-left:8px;padding:1px 8px;border-radius:20px;background:#14224a;border:1px solid #2b3a66;color:#ffd400;font-style:normal;font-size:.72em;letter-spacing:1px}
+  .hist-pilotos{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;max-width:1040px;margin:8px auto 2px}
+  .hist-chip{background:#0d1733;border:1px solid #24315c;border-radius:20px;padding:3px 10px;font-size:.76em;color:#b9c6e0}
+  .hist-chip b{color:#8fd4ff;font-weight:700}
+  .hist-chip.done{border-color:#22e03a;color:#d6ffe2}
+  .hist-chip.done b{color:#22e03a}
   @media(max-width:520px){.hist-card{flex-direction:row}.hist-card img{width:74px}.hist-grid{grid-template-columns:1fr}}
   `;
   document.head.appendChild(css);
@@ -326,12 +342,19 @@
         </div>
       </div>`;
     });
-    // se agrupan las fichas por equipo, en el mismo orden que el selector
+    // se agrupan las fichas por equipo, con el avance de cada piloto a la vista
     cont.innerHTML = resumen + GRUPOS.map(g=>{
-      const fichas = tarjetas.filter((_,i)=> (PILOTOS[i].grupo||'') === g);
-      if(!fichas.length) return '';
-      const cuantos = fichas.length;
-      return `<div class="hist-grupo-head">${tituloGrupo(g)}<span>${cuantos} ${cuantos===1?'piloto':'pilotos'}</span></div>` + fichas.join('');
+      const dentro = PILOTOS.map((p,i)=>({p,i})).filter(o=>(o.p.grupo||'') === g);
+      if(!dentro.length) return '';
+      const chips = dentro.map(o=>{
+        const hec = o.p.misiones.filter((m,i)=>hecha(o.p.nombre,i)).length;
+        const tot = o.p.misiones.length;
+        return `<span class="hist-chip${hec===tot?' done':''}">${o.p.nombre} <b>${hec}/${tot}</b></span>`;
+      }).join('');
+      const principal = g === 'The Bronx Boys' ? '<em>PRINCIPAL</em>' : '';
+      return `<div class="hist-grupo-head">${tituloGrupo(g)}${principal}<span>${dentro.length} pilotos</span></div>`
+        + `<div class="hist-pilotos">${chips}</div>`
+        + dentro.map(o=>tarjetas[o.i]).join('');
     }).join('');
   }
 
