@@ -1,10 +1,16 @@
 /* STREET MACHINE HD — MODO HISTORIA
-   Seis pilotos nuevos con su ficha y tres misiones propias cada uno.
+   Los veinte pilotos del juego, agrupados por equipo, con una misión propia cada uno.
    Las misiones se cumplen con el progreso real de la partida (carreras ganadas,
    distancia recorrida, velocidad máxima, coches comprados y récords del Cobra
    y del Aventador) y pagan monedas al completarse. */
 (function(){
   const CLAVE = 'sm_historia';
+  const GRUPOS = ['The Bronx Boys', 'NYC Zero Paz Bosses'];
+  function tituloGrupo(g){
+    return g === 'The Bronx Boys' ? 'THE BRONX BOYS'
+      : g === 'NYC Zero Paz Bosses' ? 'NYC ZERO PAZ BOSSES'
+      : String(g).toUpperCase();
+  }
 
   // ---------- avatares dibujados (SVG) para los pilotos nuevos ----------
   function avatar(nombre, color, ini){
@@ -25,53 +31,83 @@
   // ---------- los seis pilotos nuevos y sus misiones ----------
   const PILOTOS = [
     {
-      nombre:'Kaira', titulo:'La hacker del asfalto.', color:'#00e5ff',
-      historia:'Programaba centralitas antes de tener licencia. Ahora ajusta motores con el portátil en el asiento del copiloto.',
-      objetivo:'Demostrar que el código también corre a 250.',
+      nombre:'Derek', titulo:'El piloto callejero.', color:'#2196ff', grupo:'The Bronx Boys',
+      historia:'Creció entre los talleres de Nueva York. Tras perder un campeonato, promete regresar y ser el mejor.',
+      objetivo:'Ganar el campeonato.',
       misiones:[
-        {text:'Gana 2 carreras con cualquier coche', stat:'wins', target:2, reward:800},
-        {text:'Alcanza 220 km/h', stat:'maxSpeed', target:220, reward:1000},
-        {text:'Recorre 4.000 m en total', stat:'totalDist', target:4000, reward:1500}
+        {text:'Gana 4 carreras', stat:'wins', target:4, reward:1200}
       ]
     },
     {
-      nombre:'Mateo', titulo:'El mecánico del Bronx.', color:'#ff8a00',
-      historia:'Levantó su taller con dos llaves y una radio vieja. Conoce cada motor de la ciudad por su sonido.',
-      objetivo:'Tener su propio garaje con varios coches.',
+      nombre:'Maria', titulo:'La reina de las calles.', color:'#ff2b2b', grupo:'The Bronx Boys',
+      historia:'Empezó con autos prestados y nadie creía en ella. Ahora quiere demostrar su talento.',
+      objetivo:'Ser la primera campeona.',
       misiones:[
-        {text:'Ten 2 coches en el garaje', stat:'owned', target:2, reward:700},
-        {text:'Alcanza 250 km/h', stat:'maxSpeed', target:250, reward:1200},
-        {text:'Gana 6 carreras', stat:'wins', target:6, reward:2000}
+        {text:'Alcanza 230 km/h', stat:'maxSpeed', target:230, reward:1200}
       ]
     },
     {
-      nombre:'Nadia', titulo:'La reina de la noche.', color:'#a855ff',
-      historia:'Solo compite cuando el sol se va. Dice que de día la ciudad no tiene secretos que valgan.',
-      objetivo:'Dominar las calles cuando todos duermen.',
+      nombre:'Carlos', titulo:'El más rápido.', color:'#2196ff', grupo:'The Bronx Boys',
+      historia:'Su velocidad lo hizo leyenda, pero su orgullo lo mete en problemas.',
+      objetivo:'Romper el récord.',
       misiones:[
-        {text:'Recorre 2.500 m en total', stat:'totalDist', target:2500, reward:700},
-        {text:'Gana 3 carreras', stat:'wins', target:3, reward:1100},
-        {text:'Alcanza 240 km/h', stat:'maxSpeed', target:240, reward:1300}
+        {text:'Recorre 5.000 m en total', stat:'totalDist', target:5000, reward:1300}
       ]
     },
     {
-      nombre:'Iván', titulo:'El ex patrullero.', color:'#3ddc84',
-      historia:'Dejó el uniforme porque las reglas no siempre van con la justicia. Ahora mide su Temple en el mapa infinito.',
-      objetivo:'Recorrer la ciudad entera sin pedir permiso.',
+      nombre:'Sophia', titulo:'La experta en autos.', color:'#a83cff', grupo:'The Bronx Boys',
+      historia:'Una genio de los motores que sueña con crear el auto perfecto.',
+      objetivo:'Construir el mejor auto.',
       misiones:[
-        {text:'Recorre 6.000 m en total', stat:'totalDist', target:6000, reward:1400},
-        {text:'Gana 5 carreras', stat:'wins', target:5, reward:1600},
-        {text:'Alcanza 260 km/h', stat:'maxSpeed', target:260, reward:1800}
+        {text:'Ten 2 coches en el garaje', stat:'owned', target:2, reward:1300}
       ]
     },
     {
-      nombre:'Zoe', titulo:'La streamer del volante.', color:'#ff2fb4',
-      historia:'Empezó grabando derrapes con el móvil pegado al salpicadero. Hoy la siguen miles en cada carrera.',
-      objetivo:'Llenar el chat de victorias.',
+      nombre:'Jack', titulo:'El mecánico.', color:'#22e03a', grupo:'The Bronx Boys',
+      historia:'Dejó las carreras tras una tragedia, ahora prepara coches para volver a la cima.',
+      objetivo:'Recuperar su honor.',
       misiones:[
-        {text:'Gana 1 carrera', stat:'wins', target:1, reward:600},
-        {text:'Recorre 3.000 m en total', stat:'totalDist', target:3000, reward:900},
-        {text:'Gana 8 carreras', stat:'wins', target:8, reward:2400}
+        {text:'Gana 6 carreras', stat:'wins', target:6, reward:1400}
+      ]
+    },
+    {
+      nombre:'Tony', titulo:'El jefe.', color:'#ffc400', grupo:'The Bronx Boys',
+      historia:'Un empresario poderoso que controla la ciudad. Busca el próximo campeón.',
+      objetivo:'Controlar el torneo.',
+      misiones:[
+        {text:'Alcanza 250 km/h', stat:'maxSpeed', target:250, reward:1400}
+      ]
+    },
+    {
+      nombre:'Lucas', titulo:'El rebelde.', color:'#ff2b2b', grupo:'The Bronx Boys',
+      historia:'Un chico sin reglas que quiere demostrar que nadie lo detiene.',
+      objetivo:'Triunfar por su cuenta.',
+      misiones:[
+        {text:'Recorre 7.000 m en total', stat:'totalDist', target:7000, reward:1500}
+      ]
+    },
+    {
+      nombre:'Rachel', titulo:'La conductora.', color:'#ff2fb4', grupo:'The Bronx Boys',
+      historia:'Llegó a Nueva York buscando una nueva oportunidad y se convirtió en leyenda.',
+      objetivo:'Ganar todo.',
+      misiones:[
+        {text:'Pon el AVENTADOR a 290 km/h', stat:'aventadorVel', target:290, reward:1500}
+      ]
+    },
+    {
+      nombre:'Lucia', titulo:'La intrépida.', color:'#a83cff', grupo:'The Bronx Boys',
+      historia:'Nació en el Bronx y busca el secreto de su hermano desaparecido.',
+      objetivo:'Descubrir la verdad.',
+      misiones:[
+        {text:'Gana 9 carreras', stat:'wins', target:9, reward:1600}
+      ]
+    },
+    {
+      nombre:'BX_Luis', titulo:'El M.', color:'#22e03a', grupo:'The Bronx Boys',
+      historia:'Crecido en Dominicana, llegó al Bronx con sueños grandes y mentalidad de progreso.',
+      objetivo:'Hacer historia.',
+      misiones:[
+        {text:'Pon el MUSTANG COBRA R a 280 km/h', stat:'cobraVel', target:280, reward:1800}
       ]
     },
     {
@@ -153,16 +189,6 @@
       misiones:[
         {text:'Pon el MUSTANG COBRA R a 290 km/h en la ciudad', stat:'cobraVel', target:290, reward:2500}
       ]
-    },
-    {
-      nombre:'Rocco', titulo:'El veterano del Cobra.', color:'#ffd400',
-      historia:'Corrió con el Mustang Cobra R cuando nadie apostaba por él. Guarda las llaves como si fueran una reliquia.',
-      objetivo:'Volver a poner el Cobra en lo más alto.',
-      misiones:[
-        {text:'Pon el MUSTANG COBRA R a 250 km/h en la ciudad', stat:'cobraVel', target:250, reward:1500},
-        {text:'Pon el MUSTANG COBRA R a 290 km/h en la ciudad', stat:'cobraVel', target:290, reward:2500},
-        {text:'Gana 12 carreras', stat:'wins', target:12, reward:3000}
-      ]
     }
   ];
 
@@ -192,6 +218,12 @@
   .hist-progreso{max-width:760px;margin:0 auto 16px;background:#0a1030;border:1px solid #1e2a55;border-radius:10px;padding:10px 14px;text-align:center;font-size:.86em;color:#b9c6e0}
   .hist-progreso b{color:#22e03a}
   .hist-progreso .hist-bar{height:9px;margin:8px 0 4px}
+  .hist-grupo-fila{margin-top:10px;text-align:left}
+  .hist-grupo-fila .hist-bar{height:7px;margin:3px 0 0}
+  .hist-grupo-titulo{display:flex;justify-content:space-between;gap:10px;font-size:.92em;color:#9fd0ff;letter-spacing:1px}
+  .hist-grupo-titulo b{color:#e7eeff;letter-spacing:0}
+  .hist-grupo-head{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;max-width:1040px;margin:10px auto 0;color:#8fd4ff;letter-spacing:2px;font-size:.92em;border-bottom:1px solid #1b2b52;padding-bottom:5px}
+  .hist-grupo-head span{color:#5f7398;letter-spacing:0;font-size:.85em}
   @media(max-width:520px){.hist-card{flex-direction:row}.hist-card img{width:74px}.hist-grid{grid-template-columns:1fr}}
   `;
   document.head.appendChild(css);
@@ -254,9 +286,20 @@
     const totalM = PILOTOS.reduce((a,p)=>a + p.misiones.length, 0);
     const hechasM = PILOTOS.reduce((a,p)=>a + p.misiones.filter((m,i)=>hecha(p.nombre,i)).length, 0);
     const pctM = totalM ? Math.round(hechasM / totalM * 100) : 0;
+    // progreso desglosado por equipo
+    const filasGrupo = GRUPOS.map(g=>{
+      const ps = PILOTOS.filter(p=>(p.grupo||'') === g);
+      const tot = ps.reduce((a,p)=>a + p.misiones.length, 0);
+      const hec = ps.reduce((a,p)=>a + p.misiones.filter((m,i)=>hecha(p.nombre,i)).length, 0);
+      const pct = tot ? Math.round(hec/tot*100) : 0;
+      return `<div class="hist-grupo-fila">
+        <div class="hist-grupo-titulo"><span>${tituloGrupo(g)}</span><b>${hec} de ${tot}</b></div>
+        <div class="hist-bar"><i style="width:${pct}%"></i></div>
+      </div>`;
+    }).join('');
     const resumen = `<div class="hist-progreso">Progreso del modo historia: <b>${hechasM} de ${totalM}</b> misiones (${pctM}%)
-      <div class="hist-bar"><i style="width:${pctM}%"></i></div></div>`;
-    cont.innerHTML = resumen + PILOTOS.map(p=>{
+      <div class="hist-bar"><i style="width:${pctM}%"></i></div>${filasGrupo}</div>`;
+    const tarjetas = PILOTOS.map(p=>{
       const total = p.misiones.length;
       const listas = p.misiones.filter((m,i)=>hecha(p.nombre,i)).length;
       const misiones = p.misiones.map((m,i)=>{
@@ -282,6 +325,13 @@
           ${misiones}
         </div>
       </div>`;
+    });
+    // se agrupan las fichas por equipo, en el mismo orden que el selector
+    cont.innerHTML = resumen + GRUPOS.map(g=>{
+      const fichas = tarjetas.filter((_,i)=> (PILOTOS[i].grupo||'') === g);
+      if(!fichas.length) return '';
+      const cuantos = fichas.length;
+      return `<div class="hist-grupo-head">${tituloGrupo(g)}<span>${cuantos} ${cuantos===1?'piloto':'pilotos'}</span></div>` + fichas.join('');
     }).join('');
   }
 
