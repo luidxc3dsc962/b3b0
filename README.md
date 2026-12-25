@@ -20,7 +20,8 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Garaje con visor 3D propio de los coches con modelo real, Aventador y Mustang, y seis cámaras: completa, frente, lateral, trasera, rueda y aérea, con arrastre del ratón para girar alrededor del coche.
 - Regalos cada día con racha de siete días (de 1.000 a 10.000 monedas) y tres retos nuevos cada semana con 15.000 de bonus al completarlos.
 - Cuentas guardadas en el navegador, con cambio rápido entre ellas y un código de partida para llevarte el progreso a otro dispositivo.
-- Diez personajes jugables con su foto, su título, su historia y su objetivo, entre ellos BX_Luis con la historia principal del juego. Se eligen desde el menú o desde Mi cuenta, la elección se guarda en el navegador y el nombre aparece en el menú y en la cuenta.
+- Dieciséis personajes jugables: los diez con foto, entre ellos BX_Luis con la historia principal del juego, y seis pilotos nuevos del modo historia (Kaira, Mateo, Nadia, Iván, Zoe y Rocco). Se eligen desde el menú o desde Mi cuenta, la elección se guarda en el navegador y el nombre aparece en el menú y en la cuenta.
+- Modo historia: cada uno de los seis pilotos nuevos tiene su ficha, su objetivo y tres misiones propias que se cumplen conduciendo de verdad (carreras ganadas, metros recorridos, velocidad máxima, coches en el garaje y los récords del Cobra R). Al completarlas pagan monedas y el avance queda guardado.
 - Ocho códigos canjeables, con nombres nuevos: `MUNDO33` da 1.000.000 de monedas, `GARAJE22` desbloquea todos los coches, `MOTOR44` sube el motor al máximo, `LLANTAS55` las llantas, `ALERON66` el alerón, `NEON77` pinta los coches de cian neón, `REGALO88` reabre el regalo del día con 5.000 extra y `PACK99` da 100.000 monedas con todos los coches al máximo. Se aceptan en mayúsculas, minúsculas, con espacios o guiones, y los nombres antiguos siguen funcionando.
 - Faros del Mustang SVT Cobra R más potentes en el mundo abierto: alumbran más lejos, abren más el haz, tienen penumbra suave y dos halos de luz blanca cálida, para que se note la diferencia de noche.
 - Récord propio del Aventador en la ciudad, visible en Récords, y un desafío dedicado a ponerlo a 300 km/h por las calles.
@@ -99,9 +100,24 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 
 ## Personajes
 
-El juego trae diez pilotos: Derek, Maria, Carlos, Sophia, Jack, Tony, Lucas, Rachel, Lucia y BX_Luis. Cada uno tiene su foto, su color, un título, una historia y un objetivo, y BX_Luis suma la historia principal del juego.
+El juego trae diez pilotos: Derek, Maria, Carlos, Sophia, Jack, Tony, Lucas, Rachel, Lucia y BX_Luis. Cada uno tiene su foto, su color, un título, una historia y un objetivo, y BX_Luis suma la historia principal del juego. A ellos se suman los seis pilotos del modo historia, que aparecen al final del selector con su retrato y su ficha: Kaira, Mateo, Nadia, Iván, Zoe y Rocco.
 
 Se abren desde la tarjeta PERSONAJES del menú o con el botón CAMBIAR de Mi cuenta. Eliges uno, pulsas SELECCIONAR y el juego lo recuerda en el navegador: el nombre aparece en la tarjeta del menú y en la ficha de la cuenta, y sigue ahí la próxima vez que entres. Si el navegador tiene los datos del sitio borrados, vuelve al personaje por defecto.
+
+## Modo historia
+
+La tarjeta HISTORIA del menú abre las misiones de los seis pilotos nuevos. Cada uno tiene su historia, su objetivo y tres misiones en cadena: la siguiente se abre cuando cumples la anterior, y cada una paga monedas al instante.
+
+| Piloto | Historia | Sus tres misiones |
+| --- | --- | --- |
+| Kaira | La hacker del asfalto | Ganar 2 carreras · llegar a 220 km/h · recorrer 4.000 m |
+| Mateo | El mecánico del Bronx | Tener 2 coches · llegar a 250 km/h · ganar 6 carreras |
+| Nadia | La reina de la noche | Recorrer 2.500 m · ganar 3 carreras · llegar a 240 km/h |
+| Iván | El ex patrullero | Recorrer 6.000 m · ganar 5 carreras · llegar a 260 km/h |
+| Zoe | La streamer del volante | Ganar 1 carrera · recorrer 3.000 m · ganar 8 carreras |
+| Rocco | El veterano del Cobra | Poner el Cobra R a 250 km/h · ponerlo a 290 km/h · ganar 12 carreras |
+
+Las misiones no se marcan a mano: el juego mira tu progreso real de la partida cada pocos segundos y al volver al menú, así que se completan conduciendo. Las recompensas van de 600 a 3.000 monedas y el avance se guarda en el navegador, de modo que puedes cerrar y seguir donde ibas.
 
 ## Códigos, regalos y cuentas
 
@@ -229,6 +245,7 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - `ng_audio.js`: sonido del motor del Aventador, con arranque, ralentí, cambio de tono por marchas, filtro que abre al acelerar, apagado al salir y silencio desde Ajustes.
 - `ng_audio_cobra.js`: motor sintetizado del Mustang Cobra R y el selector `window.MotorAuto`, que enciende el motor del coche que conduces y apaga el otro.
 - `ng_meta.js`: códigos canjeables, regalos diarios con racha, retos semanales y cuentas con código de partida.
+- `ng_historia.js`: modo historia, con los seis pilotos nuevos, sus tres misiones y el seguimiento del progreso.
 - `personajes.js`: los diez personajes con sus fotos y fichas, y el selector que se abre desde el menú y desde la cuenta.
 - `ng_garage3d.js`: visor 3D del garaje, con sus cámaras, luces de estudio y arrastre para girar el coche.
 - `sonidos/aventador.mp3`: el clip de motor que usa el Aventador.

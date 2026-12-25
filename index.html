@@ -150,6 +150,7 @@ h2{color:#0ff;margin:15px 0}
 <div class="menu-card" onclick="go('cuenta')"><div class="icon">👤</div><h3>CUENTA</h3><p>Guarda tu partida</p></div>
 <div class="menu-card" onclick="go('codigos')"><div class="icon">🔑</div><h3>CÓDIGOS</h3><p>Canjea recompensas</p></div>
 <div class="menu-card" onclick="abrirPersonajes()" style="border-color:#22e03a"><div class="icon">👥</div><h3>PERSONAJES</h3><p id="pjCardTxt">Elige tu piloto</p></div>
+<div class="menu-card" onclick="go('historia');renderHistoria()" style="border-color:#00e5ff"><div class="icon">🎬</div><h3>HISTORIA</h3><p>Misiones de los pilotos</p></div>
 <div class="menu-card" id="cardCreador" style="display:none;border-color:#fc0" onclick="go('creador')"><div class="icon">🛠️</div><h3>CREADOR</h3><p>Solo administrador</p></div>
 </div></div>
 <div class="screen" id="raceMenu"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">SELECCIONA CARRERA</h2>
@@ -221,6 +222,7 @@ h2{color:#0ff;margin:15px 0}
 <div class="screen" id="codigos"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🔑 CÓDIGOS</h2>
 <div class="code-input"><input id="codeInput" placeholder="ESCRIBE TU CÓDIGO" maxlength="24" autocomplete="off"><button class="mini-btn" id="codeBtn">CANJEAR</button></div>
 <div id="codigosBody" class="code-list"></div></div>
+<div class="screen" id="historia"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🎬 MODO HISTORIA</h2><div class="hist-intro">Cada piloto tiene su propia historia y tres misiones. Se cumplen conduciendo de verdad: carreras ganadas, kilómetros, velocidad y récords de tus coches. Al completarlas recibes monedas.</div><div class="hist-grid" id="historiaBody"></div></div>
 <div class="screen" id="creador"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">🛠️ PANEL DE CREADOR</h2><div id="creadorBody" class="code-list"></div></div>
 <div class="screen" id="records"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">📊 RÉCORDS</h2><div id="recordList" style="width:100%;max-width:600px;display:flex;flex-direction:column;align-items:center"></div></div>
 <div class="screen" id="ajustes"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">⚙️ AJUSTES</h2>
@@ -402,6 +404,7 @@ document.addEventListener('click', e=>{
 });
 window.addEventListener('load', actualizarPJ);
 </script>
+<script src="ng_historia.js"></script>
 <script>
 // Los modelos pesan varios MB: se cargan en segundo plano, uno detrás de otro,
 // para que el menú aparezca al instante y el Aventador siga llegando primero.
