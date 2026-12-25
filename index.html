@@ -419,14 +419,14 @@ function renderCollection(){
 }
 updateMenu();
 </script>
-<script src="race3d_hd.js"></script>
-<script src="ng_world.js"></script>
-<script src="ng_infinito.js"></script>
-<script src="ng_audio_cobra.js"></script>
-<script src="ng_motores.js"></script>
-<script src="ng_game.js"></script>
-<script src="ng_garage3d.js"></script>
-<script src="ng_meta.js"></script>
+<script src="race3d_hd.js?v=3"></script>
+<script src="ng_world.js?v=3"></script>
+<script src="ng_infinito.js?v=3"></script>
+<script src="ng_audio_cobra.js?v=3"></script>
+<script src="ng_motores.js?v=3"></script>
+<script src="ng_game.js?v=3"></script>
+<script src="ng_garage3d.js?v=3"></script>
+<script src="ng_meta.js?v=3"></script>
 <script>
 // Puente entre el selector de personajes y el resto de la interfaz.
 // personajes.js pesa cerca de 1 MB por las fotos, así que solo se descarga
@@ -437,7 +437,7 @@ function cargarPersonajes(){
   if(cargandoPJ) return cargandoPJ;
   cargandoPJ = new Promise((ok, fallo)=>{
     const sc = document.createElement('script');
-    sc.src = 'personajes.js';
+    sc.src = 'personajes.js?v=3';
     sc.async = true;
     sc.onload = ()=>{ window.dispatchEvent(new Event('personajes-listo')); ok(); };
     sc.onerror = ()=>{ cargandoPJ = null; fallo(new Error('personajes')); };
@@ -477,7 +477,7 @@ document.addEventListener('click', e=>{
 });
 window.addEventListener('load', actualizarPJ);
 </script>
-<script src="ng_historia.js"></script>
+<script src="ng_historia.js?v=3"></script>
 <script>
 // Los modelos pesan varios MB: se cargan en segundo plano, uno detrás de otro,
 // para que el menú aparezca al instante y el Aventador siga llegando primero.
