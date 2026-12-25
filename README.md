@@ -15,8 +15,7 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Clima dinámico: despejado, lluvia con calzada mojada y niebla.
 - Cuatro modos de mundo abierto: mapa infinito (libre), carreras callejeras, autopista y Night Rush, con checkpoints luminosos y recompensas en dinero.
 - Carreras contra rivales: 2 o 3 coches bot salen contigo, recorren la misma ruta de checkpoints por la ciudad, frenan en las curvas y esquivan tráfico. El HUD muestra tu puesto (P1/4) y si un rival llega antes, pierdes la carrera.
-- Sonido de arranque propio para el Mustang SVT Cobra R: un V8 sintetizado con Web Audio, con golpes de arranque, subida de vueltas y cambio de tono por marchas, distinto al del Aventador. Solo suena el motor del coche que conduces.
-- Motor sonando de verdad en el Lamborghini Aventador: el clip `sonidos/aventador.mp3` pasa por un filtro y una ganancia de Web Audio. Arranca al encender el coche, se queda en ralentí bajito, sube de tono marcha a marcha al acelerar y se apaga en cuanto sales de la carrera o del mundo abierto.
+- Un motor sintetizado para cada coche, sin clips grabados: el Civic LX, el Mustang GT, el Skyline R34, el Ferrari 488, el Lamborghini, el Bugatti Chiron, el Aventador y el Mustang Cobra R suenan distinto entre sí. Cada uno tiene su arranque, su ralentí, su subida de vueltas, su cambio de marcha y su carácter (el V8 ronco del Mustang, el silbido del turbo del Skyline, el grito agudo del V12, los graves del W16). Solo suena el motor del coche que conduces y se apaga al salir de la carrera o del mundo abierto.
 - Garaje con visor 3D propio de los coches con modelo real, Aventador y Mustang, y seis cámaras: completa, frente, lateral, trasera, rueda y aérea, con arrastre del ratón para girar alrededor del coche.
 - Regalos cada día con racha de siete días (de 1.000 a 10.000 monedas) y tres retos nuevos cada semana con 15.000 de bonus al completarlos.
 - Cuentas guardadas en el navegador, con cambio rápido entre ellas y un código de partida para llevarte el progreso a otro dispositivo.
@@ -184,7 +183,7 @@ Al elegir el Aventador o el Mustang Cobra R, el garaje muestra un visor 3D propi
 
 ## Cómo jugar en local
 
-1. Descarga `index.html`, `race3d_hd.js`, `ng_world.js`, `ng_infinito.js`, `ng_audio.js`, `ng_audio_cobra.js`, `ng_game.js`, `ng_garage3d.js`, `ng_meta.js`, `personajes.js`, `model.js` y `model_cobra.js` en la misma carpeta, y la carpeta `sonidos` con `aventador.mp3`.
+1. Descarga `index.html`, `race3d_hd.js`, `ng_world.js`, `ng_infinito.js`, `ng_audio_cobra.js`, `ng_motores.js`, `ng_game.js`, `ng_garage3d.js`, `ng_meta.js`, `personajes.js`, `model.js` y `model_cobra.js` en la misma carpeta.
 2. Abre `index.html` en Chrome, Edge o Firefox. Necesita internet: three.js se carga desde un CDN.
 3. Si el navegador bloquea la carga local, abre una terminal en esa carpeta y ejecuta:
 
@@ -266,15 +265,14 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - `index.html`: menús, HUD, pantallas nuevas y estilos.
 - `race3d_hd.js`: motor del juego original mejorado en HD, expone `window.SM3D` para que el mundo abierto reutilice coches, materiales y luces.
 - `ng_world.js`: ciudad, iluminación, clima, tráfico, peatones, colisiones y minimapa.
-- `ng_infinito.js`: generación del mapa infinito por trozos, con calles, manzanas, agua y descarga de lo que queda atrás.
+- `ng_infinito.js`: generación del mapa infinito por trozos, con calles y líneas de calzada, manzanas, fachadas con las ventanas a escala, agua y descarga de lo que queda atrás.
 - `ng_game.js`: física del mundo abierto, cámara, HUD, modos, rivales de las carreras y del mapa libre, eventos, récords, ajustes y guardado.
-- `ng_audio.js`: sonido del motor del Aventador, con arranque, ralentí, cambio de tono por marchas, filtro que abre al acelerar, apagado al salir y silencio desde Ajustes.
-- `ng_audio_cobra.js`: motor sintetizado del Mustang Cobra R y el selector `window.MotorAuto`, que enciende el motor del coche que conduces y apaga el otro.
+- `ng_motores.js`: los motores sintetizados de los siete coches (Civic LX, Mustang GT, Skyline R34, Ferrari 488, Lamborghini, Bugatti Chiron y Aventador) y el selector `window.MotorAuto`, que enciende el motor del coche que conduces, apaga el anterior y respeta el silencio de Ajustes.
+- `ng_audio_cobra.js`: el V8 sintetizado del Mustang Cobra R, que `MotorAuto` usa cuando conduces ese coche.
 - `ng_meta.js`: códigos canjeables, regalos diarios con racha, retos semanales y cuentas con código de partida.
 - `ng_historia.js`: modo historia, con los seis pilotos nuevos, sus tres misiones y el seguimiento del progreso.
 - `personajes.js`: los veinte personajes de los dos grupos con sus fotos, estadísticas, habilidades, coches, frases e historias, y el selector agrupado que se abre desde el menú, desde la cuenta y desde el HUD de la carrera. Se carga bajo demanda para no frenar el arranque del juego y sus fotos van comprimidas: unos 880 KB en lugar de 1,8 MB.
 - `ng_garage3d.js`: visor 3D del garaje, con sus cámaras, luces de estudio y arrastre para girar el coche.
-- `sonidos/aventador.mp3`: el clip de motor que usa el Aventador.
 - `model.js`: el Aventador Roadster, incluido en el repositorio.
 - `model_cobra.js`: el Ford Mustang SVT Cobra R del 2000, incluido en el repositorio.
 

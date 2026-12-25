@@ -256,7 +256,7 @@ function save(){try{localStorage.setItem('sm_save',JSON.stringify(state))}catch(
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 function go(id){
   // el motor solo suena dentro de la carrera o del mundo abierto
-  if(id!=='race'){ if(window.MotorAuto) MotorAuto.detener(); else if(window.MotorAventador) MotorAventador.detener(); }
+  if(id!=='race' && window.MotorAuto) MotorAuto.detener();
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
   if(id==='menu')updateMenu();
   if(id==='garage')renderGarage();
@@ -337,7 +337,7 @@ function raceLoop(){
   race.dist+=race.speed*.05;race.roadOffset=(race.roadOffset+race.speed*.5)%40;
   if(window.MotorAuto){
     const idc = race.car && race.car.id;
-    if((idc==='aventador'||idc==='cobra') && state.ajustes.sonido!==false){
+    if(idc && state.ajustes.sonido!==false){
       MotorAuto.iniciar(idc);MotorAuto.actualizar(idc,race.speed,race.keys.w||race.keys.arrowup);
     } else if(MotorAuto.activo()){ MotorAuto.detener(); }
   }
@@ -361,7 +361,7 @@ function raceLoop(){
 }
 function endRace(won){
   race.over=true;
-  if(window.MotorAuto)MotorAuto.detener();else if(window.MotorAventador)MotorAventador.detener();
+  if(window.MotorAuto)MotorAuto.detener();
   const total=race.money+(won?race.settings.reward:0),d=Math.floor(race.dist);
   state.money+=total;state.totalDist+=d;state.maxSpeed=Math.max(state.maxSpeed,Math.floor(race.speed));
   if(won)state.wins++;
@@ -389,8 +389,8 @@ updateMenu();
 <script src="race3d_hd.js"></script>
 <script src="ng_world.js"></script>
 <script src="ng_infinito.js"></script>
-<script src="ng_audio.js"></script>
 <script src="ng_audio_cobra.js"></script>
+<script src="ng_motores.js"></script>
 <script src="ng_game.js"></script>
 <script src="ng_garage3d.js"></script>
 <script src="ng_meta.js"></script>

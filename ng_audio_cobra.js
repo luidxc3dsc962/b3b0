@@ -3,8 +3,8 @@
    con cuerpo de graves, ligeras variaciones de ralentí y un arranque propio de
    motor de arranque que engancha y sube de vueltas). Suena distinto al Aventador.
 
-   También expone window.MotorAuto, que elige el motor del coche que conduces y
-   apaga el otro, para que nunca se queden dos sonando a la vez.
+   Expone window.MotorCobra; el selector window.MotorAuto vive en ng_motores.js,
+   que elige el motor del coche que conduces y apaga el resto.
 */
 (function(){
   const C = {
@@ -241,43 +241,4 @@
 
   window.MotorCobra = C;
 
-  /* ------------------- SELECTOR DEL MOTOR QUE SUENA ------------------- */
-  const MOTORES = {aventador: window.MotorAventador, cobra: C};
-  const AUTO = {
-    actual: null,
-    iniciar(id){
-      const m = MOTORES[id];
-      if(!m) return false;
-      if(this.actual && this.actual !== m){ try{ this.actual.detener(); }catch(e){} }
-      this.actual = m;
-      return m.iniciar();
-    },
-    actualizar(id, kmh, gas){
-      const m = MOTORES[id];
-      if(!m) return;
-      if(this.actual !== m){
-        if(this.actual){ try{ this.actual.detener(); }catch(e){} }
-        this.actual = m;
-        m.iniciar();
-      }
-      m.actualizar(kmh, gas);
-    },
-    detener(){
-      for(const k in MOTORES){ try{ MOTORES[k].detener(); }catch(e){} }
-      this.actual = null;
-    },
-    silenciar(v){
-      for(const k in MOTORES){ if(MOTORES[k].silenciar) MOTORES[k].silenciar(v); }
-    },
-    activo(){ return !!(this.actual && this.actual.estado && this.actual.estado().activo); },
-    motor(){ return this.actual; },
-    estado(){
-      return {
-        actual: this.actual === MOTORES.aventador ? 'aventador' : this.actual === MOTORES.cobra ? 'cobra' : null,
-        aventador: MOTORES.aventador.estado(),
-        cobra: C.estado()
-      };
-    }
-  };
-  window.MotorAuto = AUTO;
 })();

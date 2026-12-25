@@ -829,10 +829,10 @@ function frame(t){
     }
   }
 
-  // sonido del motor: el Aventador con su clip y el Cobra con su V8 sintetizado
+  // sonido del motor: cada coche tiene su propio motor sintetizado
   if(window.MotorAuto){
     const idMotor = P.stats && P.stats.car && P.stats.car.id;
-    if((idMotor === 'aventador' || idMotor === 'cobra') && state.ajustes.sonido !== false){
+    if(idMotor && state.ajustes.sonido !== false){
       MotorAuto.iniciar(idMotor);
       MotorAuto.actualizar(idMotor, Math.abs(P.vel) * 3.6, P.control.arriba);
     } else if(MotorAuto.activo()){
@@ -944,7 +944,7 @@ function salirMundo(){
   limpiarBots();
   limpiarLibres();
   if(P.coche) NG.quitar(P.coche), P.coche = null;
-  if(window.MotorAventador) MotorAventador.detener();
+  if(window.MotorAuto) MotorAuto.detener();
   save();
   go('menu');
   if(typeof updateMenu === 'function') updateMenu();
@@ -980,7 +980,6 @@ function initAjustes(){
     son.onchange = ()=>{
       state.ajustes.sonido = son.value === '1';
       if(window.MotorAuto) MotorAuto.silenciar(!state.ajustes.sonido);
-      else if(window.MotorAventador) MotorAventador.silenciar(!state.ajustes.sonido);
       save(); toast('Sonido del motor: '+(state.ajustes.sonido ? 'activado' : 'silenciado'));
     };
   }

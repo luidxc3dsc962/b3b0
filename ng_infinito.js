@@ -46,6 +46,10 @@ function lienzo(w, h, dib){
   dib(c.getContext('2d'), w, h);
   const t = new T.CanvasTexture(c);
   t.wrapS = t.wrapT = T.RepeatWrapping;
+  // mismas correcciones de color que la ciudad original: sin esto las
+  // fachadas y el asfalto se veian lavados
+  t.encoding = T.sRGBEncoding;
+  t.anisotropy = 4;
   return t;
 }
 
@@ -92,7 +96,23 @@ const matAsfaltoH = S.mat('#b9b9c4',{map:(()=>{ const t = texAsfalto.clone(); t.
 const matAcera = S.mat('#8d8a96',{map:texAcera, roughness:.85, metalness:.1});
 const matTierra = S.mat('#12111c',{roughness:.95, metalness:.05});
 const matCesped = S.mat('#1d3a24',{roughness:.9, metalness:0});
-const matEdif = texEdif.map(t=>S.mat('#ffffff',{map:t, emissive:'#2a2118', emissiveIntensity:.55, roughness:.72, metalness:.18}));
+const matBlanco = S.mat('#eeeeee',{emissive:'#333333', roughness:.5});
+/* las fachadas no se estiran: cada edificio recibe la textura repetida segun
+   lo ancho y lo alto que sea, para que las ventanas mantengan su tamano */
+const variantesEdif = new Map();
+function matEdifVar(k, rx, ry){
+  const clave = k + '|' + rx + '|' + ry;
+  let m = variantesEdif.get(clave);
+  if(!m){
+    const t = texEdif[k].clone();
+    t.needsUpdate = true;
+    t.wrapS = t.wrapT = T.RepeatWrapping;
+    t.repeat.set(rx, ry);
+    m = S.mat('#c8c8d2',{map:t, emissive:'#241d14', emissiveIntensity:.3, roughness:.72, metalness:.18});
+    variantesEdif.set(clave, m);
+  }
+  return m;
+}
 const matPoste = S.mat('#3a3a46',{roughness:.6, metalness:.55});
 const matLuzCalle = S.mat('#ffe9b8',{emissive:'#ffd9a0', emissiveIntensity:1.5, roughness:.5});
 
@@ -101,11 +121,13 @@ const geoAcera = new T.BoxGeometry(1,.26,1);
 const geoPoste = new T.CylinderGeometry(.16,.16,7,6);
 const geoFoco = new T.BoxGeometry(.9,.3,.5);
 const geoPiso = new T.PlaneGeometry(LADO, LADO);
+const geoDash = new T.BoxGeometry(.16,.02,2.6);
 
 /* ----------------------------- PIEZAS POR TROZO ----------------------------- */
 function construirTrozo(cx, cz){
   const g = new T.Group();
   const rnd = azar(cx * 9187 + cz * 7331 + 17);
+  const o = new T.Object3D();
   const cajas = [];
   const i0 = cx * INF.bloques, j0 = cz * INF.bloques;
   const x0 = calle(i0), z0 = calle(j0);
@@ -129,9 +151,29 @@ function construirTrozo(cx, cz){
     g.add(h);
   }
 
+  // lineas discontinuas de la calzada, iguales a las de la ciudad original
+  const porLinea = Math.floor(LADO / 6);
+  const totalDash = (INF.bloques + 1) * porLinea * 2;
+  const dashes = new T.InstancedMesh(geoDash, matBlanco, totalDash);
+  let nd = 0;
+  for(let k=0; k<=INF.bloques; k++){
+    for(let d=0; d<porLinea; d++){
+      const avance = z0 + d*6 + 2;
+      o.position.set(calle(i0 + k), .03, avance);
+      o.rotation.set(0,0,0); o.scale.set(1,1,1);
+      o.updateMatrix(); dashes.setMatrixAt(nd++, o.matrix);
+      o.rotation.set(0,Math.PI/2,0);
+      o.position.set(avance, .03, calle(j0 + k));
+      o.updateMatrix(); dashes.setMatrixAt(nd++, o.matrix);
+    }
+  }
+  dashes.count = nd;
+  dashes.instanceMatrix.needsUpdate = true;
+  dashes.frustumCulled = false;
+  g.add(dashes);
+
   // aceras de cada manzana
   const aceras = new T.InstancedMesh(geoAcera, matAcera, INF.bloques * INF.bloques);
-  const o = new T.Object3D();
   const lado = PITCH - NG.ROAD;
   let na = 0;
   for(let bi=0; bi<INF.bloques; bi++){
@@ -145,10 +187,11 @@ function construirTrozo(cx, cz){
   }
   aceras.count = na;
   aceras.instanceMatrix.needsUpdate = true;
+  aceras.frustumCulled = false;
   g.add(aceras);
 
-  // edificios: tres mallas instanciadas, una por tipo de fachada
-  const listas = [[],[],[]];
+  // edificios: una malla instanciada por tipo de fachada y densidad de ventanas
+  const listas = {};
   for(let bi=0; bi<INF.bloques; bi++){
     for(let bj=0; bj<INF.bloques; bj++){
       const mx = calle(i0+bi) + PITCH/2, mz = calle(j0+bj) + PITCH/2;
@@ -166,14 +209,19 @@ function construirTrozo(cx, cz){
         const alto = 18 + rnd()*78;
         const px = mx + (rnd() - .5) * (PITCH - NG.ROAD - w - 6);
         const pz = mz + (rnd() - .5) * (PITCH - NG.ROAD - d - 6);
-        listas[(rnd() * 3) | 0].push({x:px, z:pz, w, d, alto});
+        const tipo = (rnd() * 3) | 0;
+        const ry = alto < 34 ? 1 : alto < 68 ? 2 : 3;
+        const clave = tipo + ':' + ry;
+        (listas[clave] = listas[clave] || []).push({x:px, z:pz, w, d, alto});
         cajas.push({x0:px - w/2, x1:px + w/2, z0:pz - d/2, z1:pz + d/2});
       }
     }
   }
-  listas.forEach((lista, k)=>{
-    if(!lista.length) return;
-    const im = new T.InstancedMesh(geoEdif, matEdif[k], lista.length);
+  for(const clave in listas){
+    const lista = listas[clave];
+    if(!lista.length) continue;
+    const [tipo, ry] = clave.split(':').map(Number);
+    const im = new T.InstancedMesh(geoEdif, matEdifVar(tipo, 1, ry), lista.length);
     lista.forEach((b, n)=>{
       o.position.set(b.x, b.alto/2, b.z);
       o.scale.set(b.w, b.alto, b.d);
@@ -182,8 +230,9 @@ function construirTrozo(cx, cz){
       im.setMatrixAt(n, o.matrix);
     });
     im.instanceMatrix.needsUpdate = true;
+    im.frustumCulled = false;
     g.add(im);
-  });
+  }
 
   // farolas en las esquinas de cada manzana
   const farolas = [];
@@ -204,6 +253,8 @@ function construirTrozo(cx, cz){
     });
     postes.instanceMatrix.needsUpdate = true;
     focos.instanceMatrix.needsUpdate = true;
+    postes.frustumCulled = false;
+    focos.frustumCulled = false;
     g.add(postes, focos);
   }
 
@@ -216,7 +267,8 @@ function retirarTrozo(t){
   NG.quitar(t.grupo);
   t.grupo.traverse(o=>{
     if(o.isMesh && o.geometry && o.geometry !== geoEdif && o.geometry !== geoAcera &&
-       o.geometry !== geoPoste && o.geometry !== geoFoco && o.geometry !== geoPiso){
+       o.geometry !== geoPoste && o.geometry !== geoFoco && o.geometry !== geoPiso &&
+       o.geometry !== geoDash){
       o.geometry.dispose();
     }
   });
@@ -349,7 +401,8 @@ INF.estado = function(){
     activo: INF.activo,
     trozos: INF.trozos.size,
     generados: INF.generados,
-    radio: INF.radio
+    radio: INF.radio,
+    version: 'v2-calles'
   };
 };
 })();
