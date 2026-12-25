@@ -20,6 +20,9 @@ h2{color:#0ff;margin:15px 0}
 .back-btn{position:absolute;top:15px;left:15px}
 .hud{display:flex;justify-content:space-between;gap:16px;background:rgba(0,0,0,.6);padding:8px 18px;border-radius:10px;border:1px solid #ff0080}
 .hud span{color:#0ff;font-weight:bold}
+.hud-pj{background:#1a1230;border:1px solid #0ff;color:#fff;border-radius:8px;padding:3px 10px;font-size:.8em;font-weight:bold;cursor:pointer;display:flex;align-items:center;gap:5px}
+.hud-pj span{color:#ffd400}
+@media(max-width:520px){.hud-pj span{display:none}.hud-pj{padding:3px 7px}}
 .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:600px;width:100%;margin-top:30px}
 .menu-card{background:rgba(255,255,255,.05);border:2px solid #ff0080;padding:18px;border-radius:12px;cursor:pointer;text-align:center}
 .menu-card .icon{font-size:2.5em}.menu-card h3{color:#0ff}
@@ -183,7 +186,7 @@ h2{color:#0ff;margin:15px 0}
 <div class="stat-bar"><div class="name">CTRL</div><div class="bar"><div class="fill" id="statCtrl"></div></div></div>
 <button class="btn" id="buyBtn" style="margin-top:10px;width:100%">COMPRAR</button>
 </div></div><div class="car-list" id="carList"></div></div>
-<div class="screen" id="race"><div class="hud">💰 <span id="rMoney">0</span><div>🏁 <span id="rDist">0</span>m</div><div>⚡ <span id="rSpeed">0</span> km/h</div></div>
+<div class="screen" id="race"><div class="hud">💰 <span id="rMoney">0</span><div>🏁 <span id="rDist">0</span>m</div><div>⚡ <span id="rSpeed">0</span> km/h</div><button class="hud-pj" onclick="abrirPersonajes()" title="Elegir personaje">👤 <span id="pjHud">Piloto</span></button></div>
 <canvas id="raceCanvas" width="500" height="600"></canvas>
 <div class="pad"><button class="btn" data-k="arrowleft">←</button><button class="btn" data-k="arrowright">→</button></div></div>
 <div class="screen" id="challenges"><button class="btn small back-btn" onclick="go('menu')">← Volver</button><h2 style="margin-top:50px">⭐ DESAFÍOS</h2><div class="challenge-list" id="challengeList"></div></div>
@@ -321,6 +324,7 @@ document.querySelectorAll('.pad button').forEach(b=>{
 });
 function raceLoop(){
   if(!race||race.over)return;
+  if(window.pausaPJ){ requestAnimationFrame(raceLoop); return; }
   const W=500,H=600;
   race.speed=Math.min(race.maxSpd,race.speed+race.accel*.3);
   race.dist+=race.speed*.05;race.roadOffset=(race.roadOffset+race.speed*.5)%40;
@@ -383,24 +387,53 @@ updateMenu();
 <script src="ng_game.js"></script>
 <script src="ng_garage3d.js"></script>
 <script src="ng_meta.js"></script>
-<script src="personajes.js"></script>
 <script>
-// Puente entre el selector de personajes y el resto de la interfaz
-function pjActual(){ return window.personajeActual || (window.PERSONAJES ? PERSONAJES[PERSONAJES.length-1] : null); }
+// Puente entre el selector de personajes y el resto de la interfaz.
+// personajes.js pesa cerca de 1 MB por las fotos, así que solo se descarga
+// cuando abres el selector, y mientras tanto el nombre sale de la partida guardada.
+let cargandoPJ = null;
+function cargarPersonajes(){
+  if(window.PERSONAJES) return Promise.resolve();
+  if(cargandoPJ) return cargandoPJ;
+  cargandoPJ = new Promise((ok, fallo)=>{
+    const sc = document.createElement('script');
+    sc.src = 'personajes.js';
+    sc.async = true;
+    sc.onload = ()=>{ window.dispatchEvent(new Event('personajes-listo')); ok(); };
+    sc.onerror = ()=>{ cargandoPJ = null; fallo(new Error('personajes')); };
+    document.head.appendChild(sc);
+  });
+  return cargandoPJ;
+}
+window.cargarPersonajes = cargarPersonajes;
+function pjActual(){
+  if(window.personajeActual) return window.personajeActual;
+  try{ const n = localStorage.getItem('sm_personaje'); if(n) return {nombre:n}; }catch(e){}
+  if(window.PERSONAJES) return PERSONAJES[PERSONAJES.length-1];
+  return {nombre:'BX_Luis'};   // piloto por defecto mientras el paquete no ha cargado
+}
 function actualizarPJ(){
   const p = pjActual();
   const txt = document.getElementById('pjCardTxt');
   if(txt) txt.textContent = p ? p.nombre : 'Elige tu piloto';
+  const hud = document.getElementById('pjHud');
+  if(hud) hud.textContent = p ? p.nombre : 'Piloto';
   if(window.Meta && Meta.renderCuenta && document.getElementById('cuenta') && document.getElementById('cuenta').classList.contains('active')) Meta.renderCuenta();
 }
 function abrirPersonajes(){
-  const b = document.getElementById('pj-btn');
-  if(!b){ toast('Los personajes todavía están cargando'); return; }
-  b.click();
+  const abrir = ()=>{
+    const b = document.getElementById('pj-btn');
+    if(!b){ toast('Los personajes todavía están cargando'); return; }
+    window.pausaPJ = true;   // congela la carrera mientras eliges
+    b.click();
+  };
+  if(window.PERSONAJES){ abrir(); return; }
+  toast('Cargando personajes…');
+  cargarPersonajes().then(()=>setTimeout(abrir,40)).catch(()=>{ toast('No se pudieron cargar los personajes'); });
 }
 document.addEventListener('click', e=>{
   const p = e.target.closest ? e.target.closest('#pj .acc button') : null;
-  if(p) setTimeout(actualizarPJ, 80);
+  if(p) setTimeout(()=>{ actualizarPJ(); window.pausaPJ = false; }, 80);
 });
 window.addEventListener('load', actualizarPJ);
 </script>

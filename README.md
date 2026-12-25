@@ -21,7 +21,9 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Regalos cada día con racha de siete días (de 1.000 a 10.000 monedas) y tres retos nuevos cada semana con 15.000 de bonus al completarlos.
 - Cuentas guardadas en el navegador, con cambio rápido entre ellas y un código de partida para llevarte el progreso a otro dispositivo.
 - Veintiséis personajes jugables: los veinte del selector repartidos en dos grupos, The Bronx Boys (10) y NYC Zero Paz Bosses (10), más los seis pilotos del modo historia. Cada uno tiene su foto o retrato, su título, su historia, su objetivo, su habilidad especial, su coche favorito, su frase y su ficha de estadísticas de velocidad, aceleración, manejo y resistencia. Se eligen desde el menú o desde Mi cuenta, la elección se guarda en el navegador y el nombre aparece en el menú y en la cuenta.
-- Modo historia: cada uno de los seis pilotos nuevos tiene su ficha, su objetivo y tres misiones propias que se cumplen conduciendo de verdad (carreras ganadas, metros recorridos, velocidad máxima, coches en el garaje y los récords del Cobra R). Al completarlas pagan monedas y el avance queda guardado.
+- Modo historia: los dieciséis pilotos con historia tienen su ficha, su objetivo y misiones propias que se cumplen conduciendo de verdad (carreras ganadas, metros recorridos, velocidad máxima, coches en el garaje y los récords del Cobra R y del Aventador). Son 28 misiones en total, con una barra de progreso general. Al completarlas pagan monedas y el avance queda guardado.
+- Botón de personaje en el HUD de la carrera: con el botón 👤 del marcador eliges piloto sin salir de la carrera, que se congela mientras el selector está abierto y sigue justo donde iba al cerrarlo.
+- El paquete de personajes se carga solo cuando abres el selector, nunca al entrar al menú, y sus fotos están optimizadas: unos 880 KB en total frente a los 1,8 MB que pesaba antes.
 - Ocho códigos canjeables, con nombres nuevos: `MUNDO33` da 1.000.000 de monedas, `GARAJE22` desbloquea todos los coches, `MOTOR44` sube el motor al máximo, `LLANTAS55` las llantas, `ALERON66` el alerón, `NEON77` pinta los coches de cian neón, `REGALO88` reabre el regalo del día con 5.000 extra y `PACK99` da 100.000 monedas con todos los coches al máximo. Se aceptan en mayúsculas, minúsculas, con espacios o guiones, y los nombres antiguos siguen funcionando.
 - Faros del Mustang SVT Cobra R más potentes en el mundo abierto: alumbran más lejos, abren más el haz, tienen penumbra suave y dos halos de luz blanca cálida, para que se note la diferencia de noche.
 - Récord propio del Aventador en la ciudad, visible en Récords, y un desafío dedicado a ponerlo a 300 km/h por las calles.
@@ -124,6 +126,21 @@ La tarjeta HISTORIA del menú abre las misiones de los seis pilotos nuevos. Cada
 | Iván | El ex patrullero | Recorrer 6.000 m · ganar 5 carreras · llegar a 260 km/h |
 | Zoe | La streamer del volante | Ganar 1 carrera · recorrer 3.000 m · ganar 8 carreras |
 | Rocco | El veterano del Cobra | Poner el Cobra R a 250 km/h · ponerlo a 290 km/h · ganar 12 carreras |
+
+Los diez pilotos de NYC Zero Paz Bosses tienen además su propia misión de historia, cada una con un objetivo distinto:
+
+| Piloto | Su misión de historia | Recompensa |
+| --- | --- | --- |
+| Kiko | Ganar 4 carreras | 1.200 |
+| Valentina | Llegar a 230 km/h | 1.200 |
+| Dreyy | Recorrer 5.000 m | 1.300 |
+| Maya | Tener 3 coches en el garaje | 1.400 |
+| Tymmy | Ganar 7 carreras | 1.600 |
+| Zayden | Llegar a 270 km/h | 1.800 |
+| Ashley | Recorrer 7.500 m | 1.900 |
+| Dani | Ganar 10 carreras | 2.200 |
+| Toni | Poner el Aventador a 300 km/h | 2.400 |
+| Ryder | Poner el Cobra R a 290 km/h | 2.500 |
 
 Las misiones no se marcan a mano: el juego mira tu progreso real de la partida cada pocos segundos y al volver al menú, así que se completan conduciendo. Las recompensas van de 600 a 3.000 monedas y el avance se guarda en el navegador, de modo que puedes cerrar y seguir donde ibas.
 
@@ -239,6 +256,7 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - Llantas redondas con radios, carrocerías más suaves, faros y pilotos con más brillo.
 - Halos de luz en farolas y faros, estrellas en el cielo y asfalto con reflejos.
 - Faros que iluminan la pista y neón del color del coche bajo la carrocería.
+- El paquete de personajes no se descarga al abrir el juego: llega solo al pulsar PERSONAJES, CAMBIAR o el botón del HUD. Las fotos se redujeron a 260 px de ancho con JPEG progresivo, así que el selector abre con la mitad de peso.
 - Partículas de velocidad que se alargan al acelerar.
 - El campo de visión se abre al acelerar y la cámara vibra a alta velocidad.
 - Tono cinematográfico (ACES) y color más fiel.
@@ -254,7 +272,7 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - `ng_audio_cobra.js`: motor sintetizado del Mustang Cobra R y el selector `window.MotorAuto`, que enciende el motor del coche que conduces y apaga el otro.
 - `ng_meta.js`: códigos canjeables, regalos diarios con racha, retos semanales y cuentas con código de partida.
 - `ng_historia.js`: modo historia, con los seis pilotos nuevos, sus tres misiones y el seguimiento del progreso.
-- `personajes.js`: los veinte personajes de los dos grupos con sus fotos, estadísticas, habilidades, coches, frases e historias, y el selector agrupado que se abre desde el menú y desde la cuenta. Pesa unos 1,8 MB por las fotos incrustadas, así que conviene servirlo desde el mismo sitio que el juego.
+- `personajes.js`: los veinte personajes de los dos grupos con sus fotos, estadísticas, habilidades, coches, frases e historias, y el selector agrupado que se abre desde el menú, desde la cuenta y desde el HUD de la carrera. Se carga bajo demanda para no frenar el arranque del juego y sus fotos van comprimidas: unos 880 KB en lugar de 1,8 MB.
 - `ng_garage3d.js`: visor 3D del garaje, con sus cámaras, luces de estudio y arrastre para girar el coche.
 - `sonidos/aventador.mp3`: el clip de motor que usa el Aventador.
 - `model.js`: el Aventador Roadster, incluido en el repositorio.

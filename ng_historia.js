@@ -75,6 +75,86 @@
       ]
     },
     {
+      nombre:'Kiko', titulo:'El Bandido.', color:'#2196ff', grupo:'NYC Zero Paz Bosses',
+      historia:'Un joven del Bronx con un pasado duro. Ahora busca respeto en la calle.',
+      objetivo:'Dominar el barrio.',
+      misiones:[
+        {text:'Gana 4 carreras y demuestra quién manda en el barrio', stat:'wins', target:4, reward:1200}
+      ]
+    },
+    {
+      nombre:'Valentina', titulo:'La Salvaje.', color:'#ff2b2b', grupo:'NYC Zero Paz Bosses',
+      historia:'Una chica sin miedo que impone respeto con su actitud.',
+      objetivo:'Ser la más temida.',
+      misiones:[
+        {text:'Llega a 230 km/h sin soltar el acelerador', stat:'maxSpeed', target:230, reward:1200}
+      ]
+    },
+    {
+      nombre:'Dreyy', titulo:'El Real.', color:'#2196ff', grupo:'NYC Zero Paz Bosses',
+      historia:'Un callejero de Brooklyn que nunca se rinde y siempre busca avanzar.',
+      objetivo:'Tener el control.',
+      misiones:[
+        {text:'Recorre 5.000 m por la ciudad', stat:'totalDist', target:5000, reward:1300}
+      ]
+    },
+    {
+      nombre:'Maya', titulo:'La Diamante.', color:'#a83cff', grupo:'NYC Zero Paz Bosses',
+      historia:'Una reina del Bronx que brilla por su belleza y su inteligencia.',
+      objetivo:'Conquistar la ciudad.',
+      misiones:[
+        {text:'Ten 3 coches en tu garaje', stat:'owned', target:3, reward:1400}
+      ]
+    },
+    {
+      nombre:'Tymmy', titulo:'El Discípulo.', color:'#22e03a', grupo:'NYC Zero Paz Bosses',
+      historia:'Un chico con grandes sueños que quiere salir de la pobreza.',
+      objetivo:'Lograr el éxito.',
+      misiones:[
+        {text:'Gana 7 carreras desde abajo', stat:'wins', target:7, reward:1600}
+      ]
+    },
+    {
+      nombre:'Zayden', titulo:'El Misterioso.', color:'#ffc400', grupo:'NYC Zero Paz Bosses',
+      historia:'Nadie sabe su pasado, solo que corre por respeto y libertad.',
+      objetivo:'Ser leyenda.',
+      misiones:[
+        {text:'Llega a 270 km/h para que nadie te vea venir', stat:'maxSpeed', target:270, reward:1800}
+      ]
+    },
+    {
+      nombre:'Ashley', titulo:'La Encantadora.', color:'#ffc400', grupo:'NYC Zero Paz Bosses',
+      historia:'Una chica inteligente que usa su encanto para llegar lejos.',
+      objetivo:'Construir su futuro.',
+      misiones:[
+        {text:'Recorre 7.500 m en total', stat:'totalDist', target:7500, reward:1900}
+      ]
+    },
+    {
+      nombre:'Dani', titulo:'El Fenómeno.', color:'#ff2b2b', grupo:'NYC Zero Paz Bosses',
+      historia:'Un joven con talento, que quiere ser el mejor en las calles.',
+      objetivo:'Ganar todo.',
+      misiones:[
+        {text:'Gana 10 carreras y confirma el fenómeno', stat:'wins', target:10, reward:2200}
+      ]
+    },
+    {
+      nombre:'Toni', titulo:'El Sicario.', color:'#a83cff', grupo:'NYC Zero Paz Bosses',
+      historia:'Un hombre frío y calculador, siempre un paso adelante.',
+      objetivo:'Controlar el juego.',
+      misiones:[
+        {text:'Pon el AVENTADOR a 300 km/h en la ciudad', stat:'aventadorVel', target:300, reward:2400}
+      ]
+    },
+    {
+      nombre:'Ryder', titulo:'El Velocista.', color:'#22e03a', grupo:'NYC Zero Paz Bosses',
+      historia:'Un piloto nato que nació para correr y ganar.',
+      objetivo:'Ser el más rápido.',
+      misiones:[
+        {text:'Pon el MUSTANG COBRA R a 290 km/h en la ciudad', stat:'cobraVel', target:290, reward:2500}
+      ]
+    },
+    {
       nombre:'Rocco', titulo:'El veterano del Cobra.', color:'#ffd400',
       historia:'Corrió con el Mustang Cobra R cuando nadie apostaba por él. Guarda las llaves como si fueran una reliquia.',
       objetivo:'Volver a poner el Cobra en lo más alto.',
@@ -109,6 +189,9 @@
   .hist-pago{color:#ffd400;font-weight:700}
   .hist-total{margin-top:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
   .hist-tag{background:#14224a;border:1px solid #2b3a66;border-radius:20px;padding:3px 10px;font-size:.75em;color:#9fd0ff}
+  .hist-progreso{max-width:760px;margin:0 auto 16px;background:#0a1030;border:1px solid #1e2a55;border-radius:10px;padding:10px 14px;text-align:center;font-size:.86em;color:#b9c6e0}
+  .hist-progreso b{color:#22e03a}
+  .hist-progreso .hist-bar{height:9px;margin:8px 0 4px}
   @media(max-width:520px){.hist-card{flex-direction:row}.hist-card img{width:74px}.hist-grid{grid-template-columns:1fr}}
   `;
   document.head.appendChild(css);
@@ -153,6 +236,12 @@
     if(cambio){ guardar(); if(esVisible()) renderHistoria(); }
   }
 
+  function imgDe(p){
+    const lista = window.PERSONAJES || [];
+    const m = lista.find(q=>q.nombre === p.nombre);
+    return (m && m.img) ? m.img : p.img;
+  }
+
   function esVisible(){
     const s = document.getElementById('historia');
     return !!(s && s.classList.contains('active'));
@@ -162,7 +251,12 @@
   function renderHistoria(){
     const cont = document.getElementById('historiaBody');
     if(!cont) return;
-    cont.innerHTML = PILOTOS.map(p=>{
+    const totalM = PILOTOS.reduce((a,p)=>a + p.misiones.length, 0);
+    const hechasM = PILOTOS.reduce((a,p)=>a + p.misiones.filter((m,i)=>hecha(p.nombre,i)).length, 0);
+    const pctM = totalM ? Math.round(hechasM / totalM * 100) : 0;
+    const resumen = `<div class="hist-progreso">Progreso del modo historia: <b>${hechasM} de ${totalM}</b> misiones (${pctM}%)
+      <div class="hist-bar"><i style="width:${pctM}%"></i></div></div>`;
+    cont.innerHTML = resumen + PILOTOS.map(p=>{
       const total = p.misiones.length;
       const listas = p.misiones.filter((m,i)=>hecha(p.nombre,i)).length;
       const misiones = p.misiones.map((m,i)=>{
@@ -178,12 +272,13 @@
         </div>`;
       }).join('');
       const activo = listas < total ? ' activo' : '';
+      const etiquetaGrupo = p.grupo ? `<span class="hist-tag">👥 ${p.grupo}</span>` : '';
       return `<div class="hist-card${activo}">
-        <img src="${p.img}" alt="${p.nombre}">
+        <img src="${imgDe(p)}" alt="${p.nombre}">
         <div class="hist-body">
           <h3>${p.nombre}</h3><em>${p.titulo}</em>
           <p>${p.historia}</p>
-          <div class="hist-total"><span class="hist-tag">🎯 ${p.objetivo}</span><span class="hist-tag">${listas}/${total} misiones</span></div>
+          <div class="hist-total">${etiquetaGrupo}<span class="hist-tag">🎯 ${p.objetivo}</span><span class="hist-tag">${listas}/${total} misiones</span></div>
           ${misiones}
         </div>
       </div>`;
@@ -224,6 +319,8 @@
     sumarAlSelector();
     renderHistoria();
     revisar();
+    // el paquete de personajes se carga aparte: cuando llega, se suman y se repinta
+    window.addEventListener('personajes-listo', ()=>{ sumarAlSelector(); if(esVisible()) renderHistoria(); });
     // el progreso se revisa cada pocos segundos y al volver al menú
     setInterval(revisar, 2500);
     document.addEventListener('click', e=>{

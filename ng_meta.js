@@ -404,7 +404,7 @@
     const nombres = Object.keys(cuentas.lista);
     el.innerHTML = '<div class="stat-hero">CUENTA ACTIVA: ' + cuentaActiva() + '</div>'
       + '<div class="account-row"><span>💰 ' + state.money + ' · 🏆 ' + state.wins + ' victorias · 🚗 ' + state.owned.length + ' coches</span></div>'
-      + '<div class="account-row"><span>👥 PERSONAJE: ' + (window.personajeActual ? window.personajeActual.nombre : 'sin elegir') + '</span>'
+      + '<div class="account-row"><span>👥 PERSONAJE: ' + (function(){try{var p=(window.pjActual?pjActual():window.personajeActual);return p&&p.nombre?p.nombre:'sin elegir'}catch(e){return 'sin elegir'}})() + '</span>'
       + '<button class="mini-btn" onclick="if(window.abrirPersonajes) abrirPersonajes()">CAMBIAR</button></div>'
       + nombres.map(n=>{
           const d = cuentas.lista[n] || {};
