@@ -324,7 +324,9 @@ document.querySelectorAll('.pad button').forEach(b=>{
 });
 function raceLoop(){
   if(!race||race.over)return;
-  if(window.pausaPJ){ requestAnimationFrame(raceLoop); return; }
+  // La carrera se congela mientras el selector de personaje esta abierto.
+  const pjP=document.getElementById('pj');
+  if(pjP&&pjP.classList.contains('on')){ requestAnimationFrame(raceLoop); return; }
   const W=500,H=600;
   race.speed=Math.min(race.maxSpd,race.speed+race.accel*.3);
   race.dist+=race.speed*.05;race.roadOffset=(race.roadOffset+race.speed*.5)%40;
