@@ -20,7 +20,7 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Garaje con visor 3D propio de los coches con modelo real, Aventador y Mustang, y seis cámaras: completa, frente, lateral, trasera, rueda y aérea, con arrastre del ratón para girar alrededor del coche.
 - Regalos cada día con racha de siete días (de 1.000 a 10.000 monedas) y tres retos nuevos cada semana con 15.000 de bonus al completarlos.
 - Cuentas guardadas en el navegador, con cambio rápido entre ellas y un código de partida para llevarte el progreso a otro dispositivo.
-- Dieciséis personajes jugables: los diez con foto, entre ellos BX_Luis con la historia principal del juego, y seis pilotos nuevos del modo historia (Kaira, Mateo, Nadia, Iván, Zoe y Rocco). Se eligen desde el menú o desde Mi cuenta, la elección se guarda en el navegador y el nombre aparece en el menú y en la cuenta.
+- Veintiséis personajes jugables: los veinte del selector repartidos en dos grupos, The Bronx Boys (10) y NYC Zero Paz Bosses (10), más los seis pilotos del modo historia. Cada uno tiene su foto o retrato, su título, su historia, su objetivo, su habilidad especial, su coche favorito, su frase y su ficha de estadísticas de velocidad, aceleración, manejo y resistencia. Se eligen desde el menú o desde Mi cuenta, la elección se guarda en el navegador y el nombre aparece en el menú y en la cuenta.
 - Modo historia: cada uno de los seis pilotos nuevos tiene su ficha, su objetivo y tres misiones propias que se cumplen conduciendo de verdad (carreras ganadas, metros recorridos, velocidad máxima, coches en el garaje y los récords del Cobra R). Al completarlas pagan monedas y el avance queda guardado.
 - Ocho códigos canjeables, con nombres nuevos: `MUNDO33` da 1.000.000 de monedas, `GARAJE22` desbloquea todos los coches, `MOTOR44` sube el motor al máximo, `LLANTAS55` las llantas, `ALERON66` el alerón, `NEON77` pinta los coches de cian neón, `REGALO88` reabre el regalo del día con 5.000 extra y `PACK99` da 100.000 monedas con todos los coches al máximo. Se aceptan en mayúsculas, minúsculas, con espacios o guiones, y los nombres antiguos siguen funcionando.
 - Faros del Mustang SVT Cobra R más potentes en el mundo abierto: alumbran más lejos, abren más el haz, tienen penumbra suave y dos halos de luz blanca cálida, para que se note la diferencia de noche.
@@ -100,7 +100,15 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 
 ## Personajes
 
-El juego trae diez pilotos: Derek, Maria, Carlos, Sophia, Jack, Tony, Lucas, Rachel, Lucia y BX_Luis. Cada uno tiene su foto, su color, un título, una historia y un objetivo, y BX_Luis suma la historia principal del juego. A ellos se suman los seis pilotos del modo historia, que aparecen al final del selector con su retrato y su ficha: Kaira, Mateo, Nadia, Iván, Zoe y Rocco.
+El selector abre con los veinte pilotos agrupados por equipo, en este orden: primero THE BRONX BOYS y después NYC ZERO PAZ BOSSES. Al final aparece el grupo del modo historia con sus seis pilotos.
+
+| Grupo | Pilotos |
+| --- | --- |
+| The Bronx Boys | Derek, Maria, Carlos, Sophia, Jack, Tony, Lucas, Rachel, Lucia y BX_Luis |
+| NYC Zero Paz Bosses | Kiko, Valentina, Dreyy, Maya, Tymmy, Zayden, Ashley, Dani, Toni y Ryder |
+| Modo historia | Kaira, Mateo, Nadia, Iván, Zoe y Rocco |
+
+Cada ficha muestra la foto, el título, la historia corta, el objetivo, el grupo al que pertenece, las cuatro barras de estadísticas (velocidad, aceleración, manejo y resistencia), la habilidad especial, el coche favorito, el equipo completo con su compañero y la frase del piloto. Debajo va la historia completa: los nueve pilotos del Bronx y BX_Luis tienen la suya propia, y BX_Luis lleva la historia principal del juego. Los diez de NYC Zero Paz Bosses comparten la presentación de la llegada de los nuevos personajes a Nueva York, tal como venía en el material original.
 
 Se abren desde la tarjeta PERSONAJES del menú o con el botón CAMBIAR de Mi cuenta. Eliges uno, pulsas SELECCIONAR y el juego lo recuerda en el navegador: el nombre aparece en la tarjeta del menú y en la ficha de la cuenta, y sigue ahí la próxima vez que entres. Si el navegador tiene los datos del sitio borrados, vuelve al personaje por defecto.
 
@@ -246,7 +254,7 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - `ng_audio_cobra.js`: motor sintetizado del Mustang Cobra R y el selector `window.MotorAuto`, que enciende el motor del coche que conduces y apaga el otro.
 - `ng_meta.js`: códigos canjeables, regalos diarios con racha, retos semanales y cuentas con código de partida.
 - `ng_historia.js`: modo historia, con los seis pilotos nuevos, sus tres misiones y el seguimiento del progreso.
-- `personajes.js`: los diez personajes con sus fotos y fichas, y el selector que se abre desde el menú y desde la cuenta.
+- `personajes.js`: los veinte personajes de los dos grupos con sus fotos, estadísticas, habilidades, coches, frases e historias, y el selector agrupado que se abre desde el menú y desde la cuenta. Pesa unos 1,8 MB por las fotos incrustadas, así que conviene servirlo desde el mismo sitio que el juego.
 - `ng_garage3d.js`: visor 3D del garaje, con sus cámaras, luces de estudio y arrastre para girar el coche.
 - `sonidos/aventador.mp3`: el clip de motor que usa el Aventador.
 - `model.js`: el Aventador Roadster, incluido en el repositorio.
