@@ -20,6 +20,7 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Garaje con visor 3D propio de los coches con modelo real, Aventador y Mustang, y seis cámaras: completa, frente, lateral, trasera, rueda y aérea, con arrastre del ratón para girar alrededor del coche.
 - Regalos cada día con racha de siete días (de 1.000 a 10.000 monedas) y tres retos nuevos cada semana con 15.000 de bonus al completarlos.
 - Cuentas guardadas en el navegador, con cambio rápido entre ellas y un código de partida para llevarte el progreso a otro dispositivo.
+- Diez personajes jugables con su foto, su título, su historia y su objetivo, entre ellos BX_Luis con la historia principal del juego. Se eligen desde el menú o desde Mi cuenta, la elección se guarda en el navegador y el nombre aparece en el menú y en la cuenta.
 - Ocho códigos canjeables, con nombres nuevos: `MUNDO33` da 1.000.000 de monedas, `GARAJE22` desbloquea todos los coches, `MOTOR44` sube el motor al máximo, `LLANTAS55` las llantas, `ALERON66` el alerón, `NEON77` pinta los coches de cian neón, `REGALO88` reabre el regalo del día con 5.000 extra y `PACK99` da 100.000 monedas con todos los coches al máximo. Se aceptan en mayúsculas, minúsculas, con espacios o guiones, y los nombres antiguos siguen funcionando.
 - Faros del Mustang SVT Cobra R más potentes en el mundo abierto: alumbran más lejos, abren más el haz, tienen penumbra suave y dos halos de luz blanca cálida, para que se note la diferencia de noche.
 - Récord propio del Aventador en la ciudad, visible en Récords, y un desafío dedicado a ponerlo a 300 km/h por las calles.
@@ -84,6 +85,10 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 
 ![Ford Mustang SVT Cobra R circulando por la ciudad en el mundo abierto](capturas/13-mustang-mundo.png)
 
+### Personajes
+
+![Selector de personajes con las diez fichas, la foto y la historia de cada piloto](capturas/16-personajes.png)
+
 ### Rivales visibles al arrancar la carrera
 
 ![Carrera contra tres rivales que salen delante del Mustang Cobra R](capturas/14-bots-carrera.png)
@@ -91,6 +96,12 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 ### Mapa infinito con el Mustang Cobra R
 
 ![Mustang Cobra R con los faros encendidos en una zona generada del mapa infinito](capturas/15-mapa-infinito.png)
+
+## Personajes
+
+El juego trae diez pilotos: Derek, Maria, Carlos, Sophia, Jack, Tony, Lucas, Rachel, Lucia y BX_Luis. Cada uno tiene su foto, su color, un título, una historia y un objetivo, y BX_Luis suma la historia principal del juego.
+
+Se abren desde la tarjeta PERSONAJES del menú o con el botón CAMBIAR de Mi cuenta. Eliges uno, pulsas SELECCIONAR y el juego lo recuerda en el navegador: el nombre aparece en la tarjeta del menú y en la ficha de la cuenta, y sigue ahí la próxima vez que entres. Si el navegador tiene los datos del sitio borrados, vuelve al personaje por defecto.
 
 ## Códigos, regalos y cuentas
 
@@ -132,7 +143,7 @@ Al elegir el Aventador o el Mustang Cobra R, el garaje muestra un visor 3D propi
 
 ## Cómo jugar en local
 
-1. Descarga `index.html`, `race3d_hd.js`, `ng_world.js`, `ng_infinito.js`, `ng_audio.js`, `ng_audio_cobra.js`, `ng_game.js`, `ng_garage3d.js`, `ng_meta.js`, `model.js` y `model_cobra.js` en la misma carpeta, y la carpeta `sonidos` con `aventador.mp3`.
+1. Descarga `index.html`, `race3d_hd.js`, `ng_world.js`, `ng_infinito.js`, `ng_audio.js`, `ng_audio_cobra.js`, `ng_game.js`, `ng_garage3d.js`, `ng_meta.js`, `personajes.js`, `model.js` y `model_cobra.js` en la misma carpeta, y la carpeta `sonidos` con `aventador.mp3`.
 2. Abre `index.html` en Chrome, Edge o Firefox. Necesita internet: three.js se carga desde un CDN.
 3. Si el navegador bloquea la carga local, abre una terminal en esa carpeta y ejecuta:
 
@@ -218,6 +229,7 @@ En un Chromebook o un móvil modesto conviene empezar en Baja: la ciudad se cons
 - `ng_audio.js`: sonido del motor del Aventador, con arranque, ralentí, cambio de tono por marchas, filtro que abre al acelerar, apagado al salir y silencio desde Ajustes.
 - `ng_audio_cobra.js`: motor sintetizado del Mustang Cobra R y el selector `window.MotorAuto`, que enciende el motor del coche que conduces y apaga el otro.
 - `ng_meta.js`: códigos canjeables, regalos diarios con racha, retos semanales y cuentas con código de partida.
+- `personajes.js`: los diez personajes con sus fotos y fichas, y el selector que se abre desde el menú y desde la cuenta.
 - `ng_garage3d.js`: visor 3D del garaje, con sus cámaras, luces de estudio y arrastre para girar el coche.
 - `sonidos/aventador.mp3`: el clip de motor que usa el Aventador.
 - `model.js`: el Aventador Roadster, incluido en el repositorio.
