@@ -66,7 +66,7 @@
       frente:   {p: [0, tam.y*.55, -r*1.22], fov: 32, look: [0, 0, 0]},
       lateral:  {p: [r*1.2, tam.y*.5, 0], fov: 34, look: [0, 0, 0]},
       trasera:  {p: [0, tam.y*.6, r*1.22], fov: 33, look: [0, 0, 0]},
-      rueda:    {p: [r*.66, tam.y*.34, -r*.72], fov: 32, look: [tam.x*.24, -tam.y*.2, -tam.z*.24]},
+      rueda:    {p: [r*.82, tam.y*.38, -r*.88], fov: 33, look: [tam.x*.16, -tam.y*.18, -tam.z*.2]},
       aerea:    {p: [0, r*1.55, -r*.3], fov: 40, look: [0, 0, 0]}
     };
     const v = vistas[modo] || vistas.completa;

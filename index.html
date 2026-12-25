@@ -238,6 +238,8 @@ state=state||{money:500,wins:0,totalDist:0,maxSpeed:0,owned:['starter'],current:
 function save(){try{localStorage.setItem('sm_save',JSON.stringify(state))}catch(e){}}
 function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),2800)}
 function go(id){
+  // el motor solo suena dentro de la carrera o del mundo abierto
+  if(id!=='race' && window.MotorAventador) MotorAventador.detener();
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
   if(id==='menu')updateMenu();
   if(id==='garage')renderGarage();
@@ -293,7 +295,9 @@ function buyCar(){
 }
 let race=null;
 function startRace(diff){
-  if(state.current==='aventador' && !CARS.some(c=>c.id==='aventador')){ toast('Cargando el Aventador… espera un segundo'); return; }
+  if(!CARS.some(c=>c.id===state.current) && window.SM3D && SM3D.cocheModelo && SM3D.cocheModelo(state.current)){
+    toast('Cargando ' + SM3D.cocheModelo(state.current).name + '… espera un segundo'); return;
+  }
   const car=CARS.find(c=>c.id===state.current)||CARS[0],cu=state.custom[car.id]||(state.custom[car.id]=base()),e=cu.engine*8;
   const [obstacleRate,coinRate,goal,reward]={easy:[.015,.02,800,300],medium:[.025,.02,1200,600],hard:[.04,.025,1800,1200],endless:[.03,.02,Infinity,0]}[diff];
   race={car,custom:cu,maxSpd:(car.baseSpeed+e)*2.5,accel:(car.baseAccel+e)/100,ctrl:(car.baseCtrl+(cu.wheel===2?10:0))/100,settings:{obstacleRate,coinRate,goal,reward},playerX:250,speed:0,dist:0,money:0,coins:[],obstacles:[],roadOffset:0,keys:{}};
@@ -336,6 +340,7 @@ function raceLoop(){
 }
 function endRace(won){
   race.over=true;
+  if(window.MotorAventador)MotorAventador.detener();
   const total=race.money+(won?race.settings.reward:0),d=Math.floor(race.dist);
   state.money+=total;state.totalDist+=d;state.maxSpeed=Math.max(state.maxSpeed,Math.floor(race.speed));
   if(won)state.wins++;
@@ -367,10 +372,14 @@ updateMenu();
 <script src="ng_garage3d.js"></script>
 <script src="ng_meta.js"></script>
 <script>
-// model.js pesa 6 MB: se carga en segundo plano para que el menú aparezca al instante.
+// Los modelos pesan varios MB: se cargan en segundo plano, uno detrás de otro,
+// para que el menú aparezca al instante y el Aventador siga llegando primero.
 (function(){
-  function alCargar(){
-    try{ if(window.SM3D && SM3D.cargarAventador) SM3D.cargarAventador(); }catch(e){}
+  const MODELOS = [
+    {archivo:'model.js',      coche:'aventador'},
+    {archivo:'model_cobra.js', coche:'cobra'}
+  ];
+  function refrescar(){
     const act = document.querySelector('.screen.active');
     try{
       if(act && act.id==='garage' && typeof renderGarage==='function') renderGarage();
@@ -379,16 +388,28 @@ updateMenu();
     }catch(e){}
     window.dispatchEvent(new Event('modelo-listo'));
   }
-  function cargar(){
+  function cargar(i){
+    if(i >= MODELOS.length) return;
+    const m = MODELOS[i];
     const sc = document.createElement('script');
-    sc.src = 'model.js';
+    sc.src = m.archivo;
     sc.async = true;
-    sc.onload = alCargar;
-    sc.onerror = function(){ console.warn('model.js no disponible'); };
+    sc.onload = function(){
+      try{ if(window.SM3D && SM3D.cargarModelo) SM3D.cargarModelo(m.coche); }catch(e){}
+      refrescar();
+      cargar(i + 1);   // el siguiente modelo espera a que termine este
+    };
+    sc.onerror = function(){
+      console.warn(m.archivo + ' no disponible');
+      cargar(i + 1);
+    };
     document.body.appendChild(sc);
   }
-  if(document.readyState === 'complete') cargar();
-  else window.addEventListener('load', cargar);
+  function inicio(){
+    cargar(0);
+  }
+  if(document.readyState === 'complete') inicio();
+  else window.addEventListener('load', inicio);
 })();
 </script>
 </body></html>

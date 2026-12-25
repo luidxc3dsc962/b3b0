@@ -41,13 +41,32 @@ window.SM_HD = CFG; // editable en la consola del navegador
 /* =========================== CATÁLOGO =========================== */
 // El Aventador puede llegar después (model.js se carga en segundo plano para no
 // bloquear el arranque del juego). En cuanto el modelo está, se registra aquí.
-let hayModelo = false;
-function registrarAventador(){
-  if(hayModelo) return true;
-  if(typeof AVENTADOR === 'undefined' || !AVENTADOR || !AVENTADOR.length) return false;
-  hayModelo = true;
-  if(!CARS.some(c=>c.id==='aventador')){
-    CARS.push({id:'aventador',name:'AVENTADOR ROADSTER',price:25000,baseSpeed:100,baseAccel:97,baseCtrl:92,shape:'aventador'});
+// Cada coche con modelo propio vive aquí. El archivo del modelo puede llegar
+// después del arranque, así que el coche se registra en el catálogo en cuanto
+// su modelo está disponible y hasta entonces el juego usa la silueta de siempre.
+const MODELOS = {
+  aventador: {
+    coche: {id:'aventador',name:'AVENTADOR ROADSTER',price:25000,baseSpeed:100,baseAccel:97,baseCtrl:92,shape:'aventador'},
+    datos: ()=> (typeof AVENTADOR !== 'undefined' && AVENTADOR && AVENTADOR.length) ? AVENTADOR : null,
+    giro: Math.PI, geos: [], listo: false
+  },
+  cobra: {
+    coche: {id:'cobra',name:'MUSTANG COBRA R',price:21000,baseSpeed:96,baseAccel:93,baseCtrl:88,shape:'cobra'},
+    datos: ()=> (typeof COBRA !== 'undefined' && COBRA && COBRA.length) ? COBRA : null,
+    giro: Math.PI, geos: [], listo: false
+  }
+};
+
+function modeloListo(id){ const m = MODELOS[id]; return !!(m && m.listo); }
+
+function registrarModelo(id){
+  const m = MODELOS[id];
+  if(!m) return false;
+  if(m.listo) return true;
+  if(!m.datos()) return false;
+  m.listo = true;
+  if(!CARS.some(c=>c.id===m.coche.id)){
+    CARS.push(Object.assign({}, m.coche));
     CARS.sort((a,b)=>a.price-b.price);
   }
   const reto8 = CHALLENGES.find(c=>c.id==='c8');
@@ -56,7 +75,12 @@ function registrarAventador(){
   if(spanOwned && spanOwned.nextSibling) spanOwned.nextSibling.textContent = '/' + CARS.length;
   return true;
 }
-registrarAventador();
+
+// Compatibilidad con el nombre anterior
+function registrarAventador(){ return registrarModelo('aventador'); }
+function hayModeloAventador(){ return modeloListo('aventador'); }
+registrarModelo('aventador');
+registrarModelo('cobra');
 
 /* =========================== UTILIDADES =========================== */
 const NEON = ['#ff0080','#00ffff','#ffcc00','#9900ff'];
@@ -149,10 +173,12 @@ function bytesB64(b64){
   for(let i=0;i<s.length;i++) u[i] = s.charCodeAt(i);
   return u;
 }
-let geos = [];
-function construirGeos(){
-  if(!hayModelo || geos.length) return;
-  geos = AVENTADOR.map(parte=>{
+function construirGeosModelo(id){
+  const m = MODELOS[id];
+  if(!m || !m.listo || m.geos.length) return;
+  const datos = m.datos();
+  if(!datos) return;
+  m.geos = datos.map(parte=>{
     const clave = parte[0];
     const g = new T.BufferGeometry();
     g.setAttribute('position', new T.BufferAttribute(Float32Array.from(new Int16Array(bytesB64(parte[1]).buffer), v=>v/5000), 3));
@@ -165,7 +191,8 @@ function construirGeos(){
     return [clave,g];
   });
 }
-construirGeos();
+construirGeosModelo('aventador');
+construirGeosModelo('cobra');
 
 // Perfiles [z, altura]; el frente es -z
 const PERFIL = {
@@ -228,15 +255,16 @@ function carro(shape,color,wheel,spoiler){
   const g = new T.Group();
   const pintura = pinturaHD(color);
 
-  if(shape==='aventador' && hayModelo){
+  const modelo = MODELOS[shape];
+  if(modelo && modelo.listo && modelo.geos.length){
     const a = new T.Group();
-    geos.forEach(([k,geo])=>{
+    modelo.geos.forEach(([k,geo])=>{
       a.add(new T.Mesh(geo, materialAventador(k, pintura)));
     });
-    a.rotation.y = Math.PI;
+    a.rotation.y = modelo.giro;
     g.add(a);
   }else{
-    const perfil = PERFIL[shape] || PERFIL.sedan;
+    const perfil = PERFIL[shape] || PERFIL.muscle;
     const [cuerpo,cabina] = perfil;
     const b = extruir(cuerpo,1.75,pintura);
     const cab = extruir(cabina,1.35,vidrioHD());
@@ -542,8 +570,12 @@ window.SM3D = {
   caja, sombras, lucesJugador, sincronizar,
   renderer: ren, escena: esc, camara: cam, render: (c)=>ren.render(esc,c),
   // llamado cuando model.js termina de cargar en segundo plano
-  cargarAventador: ()=>{ const ok = registrarAventador(); if(ok) construirGeos(); return ok; },
-  hayAventador: ()=>hayModelo
+  cargarModelo: (id)=>{ const ok = registrarModelo(id); if(ok) construirGeosModelo(id); return ok; },
+  modeloListo: (id)=>modeloListo(id),
+  cocheModelo: (id)=>MODELOS[id] ? Object.assign({}, MODELOS[id].coche) : null,
+  // compatibilidad con los nombres anteriores
+  cargarAventador: ()=>{ const ok = registrarModelo('aventador'); if(ok) construirGeosModelo('aventador'); return ok; },
+  hayAventador: ()=>modeloListo('aventador')
 };
 
 updateMenu();

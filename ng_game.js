@@ -790,8 +790,8 @@ window.addEventListener('resize', ()=>{ if(activo) ajustarTamano(); });
 
 let construido = false;
 async function entrarMundo(tipo){
-  if(state.current === 'aventador' && !CARS.some(c=>c.id==='aventador')){
-    toast('Cargando el Aventador… espera un segundo');
+  if(!CARS.some(c=>c.id===state.current) && window.SM3D && SM3D.cocheModelo && SM3D.cocheModelo(state.current)){
+    toast('Cargando ' + SM3D.cocheModelo(state.current).name + '… espera un segundo');
     return;
   }
   const overlay = $('worldLoading');
