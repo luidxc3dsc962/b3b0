@@ -111,6 +111,80 @@ const PERFILES = {
     filtro: [900, 2600], cuerpo: {f:120, g:11}, aire: {f:1050, g:.06},
     aspereza: 2.3, lope: {f:10, a:.12}, turbo: null, arranque: .55,
     marchas: [0, 50, 96, 144, 194, 246, 300, 355]
+  },
+  /* rotativo biturbo: zumbido agudo y nervioso, sube de vueltas como una moto */
+  rx7: {
+    nombre: 'MAZDA RX-7', idle: 58, rev: 168, volumen: .23,
+    capas: [
+      {t:'sawtooth', mul:.5, g:.3,  det:0},
+      {t:'square',   mul:1,  g:.34, det:14},
+      {t:'sawtooth', mul:2.5,g:.2,  det:-9},
+      {t:'triangle', mul:4,  g:.09, det:5}
+    ],
+    filtro: [1120, 3050], cuerpo: {f:210, g:4}, aire: {f:1500, g:.07},
+    aspereza: 2.2, lope: {f:22, a:.05}, turbo: {min:1800, max:6000, g:.09}, arranque: .5,
+    marchas: [0, 50, 96, 142, 190, 240, 292, 350]
+  },
+  /* seis en linea biturbo: soplado largo y grave, el clasico de las peliculas */
+  supra: {
+    nombre: 'TOYOTA SUPRA MK4', idle: 40, rev: 136, volumen: .26,
+    capas: [
+      {t:'sawtooth', mul:.5, g:.44, det:0},
+      {t:'triangle', mul:1,  g:.3,  det:4},
+      {t:'sawtooth', mul:2,  g:.18, det:-8}
+    ],
+    filtro: [760, 2100], cuerpo: {f:118, g:10}, aire: {f:700, g:.06},
+    aspereza: 1.7, lope: {f:8, a:.12}, turbo: {min:1600, max:5400, g:.1}, arranque: .62,
+    marchas: [0, 46, 90, 136, 184, 234, 286, 345]
+  },
+  /* seis atmosferico de giro alto: limpio, metalico y sin silbido */
+  m3: {
+    nombre: 'BMW M3 E46', idle: 46, rev: 142, volumen: .25,
+    capas: [
+      {t:'sawtooth', mul:.5, g:.36, det:0},
+      {t:'square',   mul:1,  g:.3,  det:7},
+      {t:'sawtooth', mul:2,  g:.2,  det:-6}
+    ],
+    filtro: [950, 2600], cuerpo: {f:145, g:6}, aire: {f:1000, g:.055},
+    aspereza: 1.9, lope: {f:13, a:.06}, turbo: null, arranque: .55,
+    marchas: [0, 44, 86, 130, 176, 224, 274, 330]
+  },
+  /* V8 con compresor volumetrico: soplido constante y graves de camion */
+  hellcat: {
+    nombre: 'DODGE CHALLENGER', idle: 30, rev: 118, volumen: .3,
+    capas: [
+      {t:'sine',     mul:.25, g:.48, det:0},
+      {t:'sawtooth', mul:.5,  g:.5,  det:0},
+      {t:'sawtooth', mul:1,   g:.3,  det:7}
+    ],
+    filtro: [540, 1500], cuerpo: {f:80, g:14}, aire: {f:520, g:.07},
+    aspereza: 1.6, lope: {f:12, a:.11}, turbo: {min:700, max:3200, g:.075}, arranque: .78,
+    marchas: [0, 52, 100, 150, 202, 256, 312, 370]
+  },
+  /* V6 biturbo: contundente y electronico, con el silbido muy presente */
+  gtr: {
+    nombre: 'NISSAN GT-R R35', idle: 42, rev: 132, volumen: .26,
+    capas: [
+      {t:'sawtooth', mul:.5, g:.4,  det:0},
+      {t:'triangle', mul:1,  g:.34, det:6},
+      {t:'square',   mul:2,  g:.18, det:-7}
+    ],
+    filtro: [800, 2300], cuerpo: {f:126, g:9}, aire: {f:820, g:.06},
+    aspereza: 1.85, lope: {f:10, a:.09}, turbo: {min:1400, max:5000, g:.1}, arranque: .6,
+    marchas: [0, 48, 92, 138, 186, 236, 288, 344]
+  },
+  /* seis cilindros boxer atmosferico: agudo, fino y con muchas harmonicas */
+  gt3: {
+    nombre: 'PORSCHE 911 GT3', idle: 52, rev: 156, volumen: .26,
+    capas: [
+      {t:'sawtooth', mul:.5, g:.34, det:0},
+      {t:'sawtooth', mul:1,  g:.4,  det:9},
+      {t:'square',   mul:2,  g:.2,  det:-8},
+      {t:'sawtooth', mul:3,  g:.1,  det:5}
+    ],
+    filtro: [1050, 2900], cuerpo: {f:158, g:7}, aire: {f:1200, g:.05},
+    aspereza: 2.0, lope: {f:14, a:.06}, turbo: null, arranque: .5,
+    marchas: [0, 50, 96, 144, 194, 246, 300, 358]
   }
 };
 

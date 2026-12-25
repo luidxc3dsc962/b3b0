@@ -41,9 +41,21 @@ h2{color:#0ff;margin:15px 0}
 .select-row{display:flex;gap:8px}
 .select-row button{flex:1;padding:8px;background:#222;border:1px solid #0ff;color:#fff;border-radius:6px}
 .select-row button.active{background:#0ff;color:#000}
+/* --- Selector de prueba de motor: se adapta al ancho del móvil --- */
+.motor-test{align-items:stretch}
+.motor-test select{flex:1 1 auto;min-width:0;padding:8px 6px;font-size:.92em;background:#222;color:#fff;border:1px solid #0ff;border-radius:6px}
+.motor-test>button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:420px){
+  .motor-test{flex-wrap:wrap}
+  .motor-test select,.motor-test>button{flex:1 1 100%;width:100%}
+  .motor-test select{font-size:16px}
+}
+@media(pointer:coarse){
+  .motor-test select,.motor-test>button{min-height:44px}
+}
 .stat-bar{display:flex;margin:5px 0;align-items:center}.stat-bar .name{width:60px}
 .stat-bar .bar{flex:1;height:10px;background:#222}.fill{height:100%;background:#0ff}
-.car-list{margin-top:12px}
+.car-list{margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;justify-items:center;width:100%;max-width:1000px;margin-left:auto;margin-right:auto}
 .car-thumb{width:100px;height:65px;border:2px solid #555;border-radius:8px;cursor:pointer;display:flex;align-items:center;justify-content:center;position:relative}
 .car-thumb.active{border-color:#0ff}.car-thumb.locked{opacity:.5}
 .car-thumb.locked::after{content:'🔒';position:absolute}
@@ -144,7 +156,7 @@ h2{color:#0ff;margin:15px 0}
 </style></head><body>
 <div id="app">
 <div class="screen active" id="menu"><h1>STREET MACHINE</h1><div class="subtitle">MUNDO DE COCHES · HD</div>
-<div class="hud">💰 <span id="money">0</span> 🏆 <span id="wins">0</span> <div>🚗 <span id="owned">1</span>/6</div></div>
+<div class="hud">💰 <span id="money">0</span> 🏆 <span id="wins">0</span> <div>🚗 <span id="owned">1</span>/<span id="ownedTot">6</span></div></div>
 <div class="menu-grid">
 <div class="menu-card wide" onclick="go('worldMenu')" style="border-color:#00ffff"><div class="icon">🌆</div><h3>MUNDO ABIERTO</h3><p>Ciudad NEXT GEN · tráfico · día y noche</p></div>
 <div class="menu-card" onclick="go('garage')"><div class="icon">🔧</div><h3>GARAJE</h3><p>Personaliza tu máquina</p></div>
@@ -186,7 +198,7 @@ h2{color:#0ff;margin:15px 0}
 <div class="option-row"><label>🛞 LLANTAS</label><div class="select-row" id="wheelOptions"></div></div>
 <div class="option-row"><label>🏎️ SPOILER</label><div class="select-row" id="spoilerOptions"></div></div>
 <div class="option-row"><label>⚙️ MOTOR</label><div class="select-row" id="engineOptions"></div></div>
-<div class="option-row"><label>🔊 PROBAR MOTOR</label><div class="select-row"><select id="probarMotorSel" style="min-width:150px"></select><button class="btn small" onclick="probarMotor()">▶ ESCUCHAR</button></div></div>
+<div class="option-row"><label>🔊 PROBAR MOTOR</label><div class="select-row motor-test"><select id="probarMotorSel"></select><button class="btn small" onclick="probarMotor()">▶ ESCUCHAR</button></div></div>
 <div class="stat-bar"><div class="name">VEL</div><div class="bar"><div class="fill" id="statSpeed"></div></div></div>
 <div class="stat-bar"><div class="name">ACEL</div><div class="bar"><div class="fill" id="statAccel"></div></div></div>
 <div class="stat-bar"><div class="name">CTRL</div><div class="bar"><div class="fill" id="statCtrl"></div></div></div>
@@ -245,11 +257,26 @@ h2{color:#0ff;margin:15px 0}
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-const CARS=[['starter','CIVIC LX',0,60,40,60,'sedan'],['muscle','MUSTANG GT',2000,80,70,50,'muscle'],['jdm','SKYLINE R34',4500,85,75,80,'jdm'],['super','FERRARI 488',9000,95,90,85,'super'],['hyper','LAMBORGHINI',18000,100,95,90,'hyper'],['legend','BUGATTI CHIRON',40000,100,100,95,'legend']].map(([id,name,price,baseSpeed,baseAccel,baseCtrl,shape])=>({id,name,price,baseSpeed,baseAccel,baseCtrl,shape}));
+const CARS=[['starter','CIVIC LX',0,60,40,60,'sedan'],
+['muscle','MUSTANG GT',2000,80,70,50,'muscle'],
+['jdm','SKYLINE R34',4500,85,75,80,'jdm'],
+['rx7','MAZDA RX-7',5200,84,80,82,'jdm'],
+['supra','TOYOTA SUPRA MK4',6500,86,78,78,'jdm'],
+['m3','BMW M3 E46',8000,88,82,84,'sedan'],
+['super','FERRARI 488',9000,95,90,85,'super'],
+['hellcat','DODGE CHALLENGER',11000,92,86,72,'muscle'],
+['gtr','NISSAN GT-R R35',13000,95,90,88,'jdm'],
+['gt3','PORSCHE 911 GT3',16000,96,92,94,'super'],
+['hyper','LAMBORGHINI',18000,100,95,90,'hyper'],
+['legend','BUGATTI CHIRON',40000,100,100,95,'legend']]
+.map(([id,name,price,baseSpeed,baseAccel,baseCtrl,shape])=>({id,name,price,baseSpeed,baseAccel,baseCtrl,shape}))
+.sort((a,b)=>a.price-b.price);
 const COLORS=['#ff0080','#00ffff','#ffcc00','#00ff88','#ff4400','#9900ff','#ffffff','#333333'];
 /* motores que se pueden escuchar desde el garaje */
-const MOTORES_PRUEBA=[['starter','CIVIC LX'],['muscle','MUSTANG GT'],['jdm','SKYLINE R34'],['super','FERRARI 488'],['hyper','LAMBORGHINI'],['legend','BUGATTI CHIRON'],['aventador','AVENTADOR ROADSTER'],['cobra','MUSTANG COBRA R']];
+const MOTORES_PRUEBA=[['starter','CIVIC LX'],['muscle','MUSTANG GT'],['jdm','SKYLINE R34'],['rx7','MAZDA RX-7'],['supra','TOYOTA SUPRA MK4'],['m3','BMW M3 E46'],['super','FERRARI 488'],['hellcat','DODGE CHALLENGER'],['gtr','NISSAN GT-R R35'],['gt3','PORSCHE 911 GT3'],['hyper','LAMBORGHINI'],['aventador','AVENTADOR ROADSTER'],['cobra','MUSTANG COBRA R'],['legend','BUGATTI CHIRON']];
 const CHALLENGES=[['c1','Gana tu primera carrera',1,'wins',500],['c2','Recorre 1000m en total',1000,'totalDist',800],['c3','Gana 5 carreras',5,'wins',2000],['c4','Alcanza 200 km/h',200,'maxSpeed',1500],['c5','Compra 3 coches',3,'owned',3000],['c6','Gana 10 carreras',10,'wins',5000],['c7','Recorre 5000m en total',5000,'totalDist',4000],['c8','Desbloquea todos los coches',6,'owned',10000],['c9','Pon el AVENTADOR a 300 km/h en la ciudad',300,'aventadorVel',8000],['c10','Pon el MUSTANG COBRA R a 290 km/h en la ciudad',290,'cobraVel',9000]].map(([id,text,target,stat,reward])=>({id,text,target,stat,reward}));
+// el reto de "todos los coches" sigue el tamaño real del catálogo
+CHALLENGES.find(c=>c.id==='c8').target=CARS.length;
 const base=()=>({color:'#ff0080',wheel:0,spoiler:1,engine:0});
 const $=id=>document.getElementById(id);
 let state=null;
@@ -268,7 +295,7 @@ function go(id){
   if(id==='garage' && window.Garaje3D) Garaje3D.visible(true);
   if(window.Meta && Meta.mostrar) Meta.mostrar(id);
 }
-function updateMenu(){$('money').textContent=state.money;$('wins').textContent=state.wins;$('owned').textContent=state.owned.length}
+function updateMenu(){$('money').textContent=state.money;$('wins').textContent=state.wins;$('owned').textContent=state.owned.length;const t=$('ownedTot');if(t)t.textContent=CARS.length}
 /* Escucha desde el garaje: arranca el motor elegido, sube de vueltas y lo apaga */
 let bucleMotor=null;
 function probarMotor(){
@@ -419,14 +446,14 @@ function renderCollection(){
 }
 updateMenu();
 </script>
-<script src="race3d_hd.js?v=3"></script>
-<script src="ng_world.js?v=3"></script>
-<script src="ng_infinito.js?v=3"></script>
-<script src="ng_audio_cobra.js?v=3"></script>
-<script src="ng_motores.js?v=3"></script>
-<script src="ng_game.js?v=3"></script>
-<script src="ng_garage3d.js?v=3"></script>
-<script src="ng_meta.js?v=3"></script>
+<script src="race3d_hd.js?v=4"></script>
+<script src="ng_world.js?v=4"></script>
+<script src="ng_infinito.js?v=4"></script>
+<script src="ng_audio_cobra.js?v=4"></script>
+<script src="ng_motores.js?v=4"></script>
+<script src="ng_game.js?v=4"></script>
+<script src="ng_garage3d.js?v=4"></script>
+<script src="ng_meta.js?v=4"></script>
 <script>
 // Puente entre el selector de personajes y el resto de la interfaz.
 // personajes.js pesa cerca de 1 MB por las fotos, así que solo se descarga
@@ -437,7 +464,7 @@ function cargarPersonajes(){
   if(cargandoPJ) return cargandoPJ;
   cargandoPJ = new Promise((ok, fallo)=>{
     const sc = document.createElement('script');
-    sc.src = 'personajes.js?v=3';
+    sc.src = 'personajes.js?v=4';
     sc.async = true;
     sc.onload = ()=>{ window.dispatchEvent(new Event('personajes-listo')); ok(); };
     sc.onerror = ()=>{ cargandoPJ = null; fallo(new Error('personajes')); };
@@ -477,7 +504,7 @@ document.addEventListener('click', e=>{
 });
 window.addEventListener('load', actualizarPJ);
 </script>
-<script src="ng_historia.js?v=3"></script>
+<script src="ng_historia.js?v=4"></script>
 <script>
 // Los modelos pesan varios MB: se cargan en segundo plano, uno detrás de otro,
 // para que el menú aparezca al instante y el Aventador siga llegando primero.

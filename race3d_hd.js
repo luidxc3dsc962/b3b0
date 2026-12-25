@@ -72,7 +72,9 @@ function registrarModelo(id){
   const reto8 = CHALLENGES.find(c=>c.id==='c8');
   if(reto8) reto8.target = CARS.length;
   const spanOwned = $('owned');
-  if(spanOwned && spanOwned.nextSibling) spanOwned.nextSibling.textContent = '/' + CARS.length;
+  const totOwned = document.getElementById('ownedTot');
+  if(totOwned) totOwned.textContent = CARS.length;
+  else if(spanOwned && spanOwned.nextSibling) spanOwned.nextSibling.textContent = '/' + CARS.length;
   return true;
 }
 

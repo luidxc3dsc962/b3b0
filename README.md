@@ -15,8 +15,8 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Clima dinámico: despejado, lluvia con calzada mojada y niebla.
 - Cuatro modos de mundo abierto: mapa infinito (libre), carreras callejeras, autopista y Night Rush, con checkpoints luminosos y recompensas en dinero.
 - Carreras contra rivales: 2 o 3 coches bot salen contigo, recorren la misma ruta de checkpoints por la ciudad, frenan en las curvas y esquivan tráfico. El HUD muestra tu puesto (P1/4) y si un rival llega antes, pierdes la carrera.
-- Un motor sintetizado para cada coche, sin clips grabados: el Civic LX, el Mustang GT, el Skyline R34, el Ferrari 488, el Lamborghini, el Bugatti Chiron, el Aventador y el Mustang Cobra R suenan distinto entre sí. Cada uno tiene su arranque, su ralentí, su subida de vueltas, su cambio de marcha y su carácter (el V8 ronco del Mustang, el silbido del turbo del Skyline, el grito agudo del V12, los graves del W16). Solo suena el motor del coche que conduces, se apaga al salir de la carrera o del mundo abierto y va mezclado por debajo de la música para no taparla.
-- Probar cada motor desde el garaje: el selector PROBAR MOTOR deja escuchar el motor de cualquiera de los ocho coches, con su arranque, su subida de vueltas y su vuelta al ralentí, sin tener que comprarlo ni conducirlo.
+- Un motor sintetizado para cada coche, sin clips grabados: los catorce coches suenan distinto entre sí, del Civic LX al Bugatti Chiron pasando por el Mazda RX-7, el Toyota Supra MK4, el BMW M3 E46, el Dodge Challenger, el Nissan GT-R R35, el Porsche 911 GT3, el Aventador y el Mustang Cobra R. Cada uno tiene su arranque, su ralentí, su subida de vueltas, su cambio de marcha y su carácter (el zumbido agudo del rotativo, el silbido del turbo del Skyline, el soplido del compresor del Challenger, el grito agudo del V12, los graves del W16). Solo suena el motor del coche que conduces, se apaga al salir de la carrera o del mundo abierto y va mezclado por debajo de la música para no taparla.
+- Probar cada motor desde el garaje: el selector PROBAR MOTOR deja escuchar el motor de cualquiera de los catorce coches, con su arranque, su subida de vueltas y su vuelta al ralentí, sin tener que comprarlo ni conducirlo. En el móvil el selector pasa a ocupar todo el ancho de la ficha y el botón va debajo, así ningún nombre de coche queda cortado.
 - Garaje con visor 3D propio de los coches con modelo real, Aventador y Mustang, y seis cámaras: completa, frente, lateral, trasera, rueda y aérea, con arrastre del ratón para girar alrededor del coche.
 - Regalos cada día con racha de siete días (de 1.000 a 10.000 monedas) y tres retos nuevos cada semana con 15.000 de bonus al completarlos.
 - Cuentas guardadas en el navegador, con cambio rápido entre ellas y un código de partida para llevarte el progreso a otro dispositivo.
@@ -30,9 +30,10 @@ más todo lo que ya tenía el juego original (garaje, carreras, desafíos y cole
 - Récord y desafío exclusivos del Mustang SVT Cobra R: ponerlo a 290 km/h por la ciudad, con 9.000 de recompensa.
 - Eventos con progreso, récords y estadísticas, ajustes de calidad, sensibilidad y cámara.
 - HUD con velocímetro animado de aguja, minimapa que gira con el coche, reloj, clima y barra de integridad del vehículo.
-- Todo lo anterior del juego sigue en pie: garaje con 8 coches, 8 colores, llantas, alerones y motores, carreras con dificultad, 10 desafíos y colección.
-- El Lamborghini Aventador Roadster entra como séptimo coche, con su carrocería real de 32 piezas y casi 500.000 vértices, faros, cristales, llantas y alerón propios.
-- El Ford Mustang SVT Cobra R del 2000 entra como octavo coche, con su modelo 3D real de 27 piezas y más de 180.000 vértices, alerón trasero, faros y pilotos propios.
+- Todo lo anterior del juego sigue en pie: garaje con 12 coches procedurales, 8 colores, llantas, alerones y motores, carreras con dificultad, 10 desafíos y colección.
+- Seis coches nuevos en el garaje, cada uno con su motor sintetizado propio: Mazda RX-7 (rotativo biturbo), Toyota Supra MK4 (seis en línea biturbo), BMW M3 E46 (seis atmosférico), Dodge Challenger (V8 con compresor), Nissan GT-R R35 (V6 biturbo) y Porsche 911 GT3 (seis bóxer). Se compran con las monedas del juego entre los 5.200 del RX-7 y los 16.000 del GT3, y el reto de "todos los coches" se ajusta solo al tamaño real del catálogo.
+- El Lamborghini Aventador Roadster entra como coche con modelo propio, con su carrocería real de 32 piezas y casi 500.000 vértices, faros, cristales, llantas y alerón propios.
+- El Ford Mustang SVT Cobra R del 2000 entra con su modelo 3D real de 27 piezas y más de 180.000 vértices, alerón trasero, faros y pilotos propios.
 
 ## Capturas
 
@@ -214,11 +215,11 @@ El juego debe quedar en la raíz del repositorio, junto a `index.html`. GitHub P
 
 `model.js` guarda la geometría del Aventador y `model_cobra.js` la del Mustang Cobra R, ambas comprimidas en base64. Pesan 6,1 MB y 6,3 MB en el disco, pero por la red viajan comprimidas: unos 2,6 MB y 2,1 MB con gzip, que es lo que aplica GitHub Pages.
 
-Ninguno de los dos bloquea el arranque. El menú, el garaje y los seis coches base aparecen primero y los modelos se descargan en segundo plano, uno detrás de otro: primero el Aventador y luego el Cobra. Cada vez que uno termina se añade solo al garaje y a la colección y se avisa con un mensaje. Después queda en la caché del navegador.
+Ninguno de los dos bloquea el arranque. El menú, el garaje y los doce coches base aparecen primero y los modelos se descargan en segundo plano, uno detrás de otro: primero el Aventador y luego el Cobra. Cada vez que uno termina se añade solo al garaje y a la colección y se avisa con un mensaje. Después queda en la caché del navegador.
 
 Medido en un navegador con la CPU frenada a la cuarta parte y una conexión de 2 Mbps, que es una aproximación a un Chromebook modesto: antes el juego tardaba 26,9 s en estar listo porque esperaba al modelo; ahora el menú responde en 2,0 s y el Aventador está disponible en 26,6 s en segundo plano. Sin frenar la CPU ni la red, el menú queda listo en 0,6 s.
 
-El juego detecta los archivos solo. Si quitas uno, arranca igual con los coches base y ese coche desaparece del garaje y de la colección sin dar errores. Si quitas los dos, quedan los seis coches procedurales.
+El juego detecta los archivos solo. Si quitas uno, arranca igual con los coches base y ese coche desaparece del garaje y de la colección sin dar errores. Si quitas los dos, quedan los doce coches procedurales.
 
 Cada pieza de los modelos viene como `[clave, posiciones, índices]`, con la clave en formato `tipo|color` (`paint`, `mate`, `metal`, `vidrio`, `goma` o `luz`). El motor entiende ese formato y también el antiguo, donde la clave era solo el color.
 
